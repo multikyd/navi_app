@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title description">
+  <title id="title">티맵과 네이버지도 주행화면 배치 예시</title>
+  <desc id="description">두 앱 모두 순정 신호등 바로 아래에 방향별 신호색과 남은 시간 패널을 왼쪽 맞춤으로 배치한다. 네이버지도는 그 아래에 현재 속도와 카메라 제한속도를, 한 줄 더 아래에 안전운전 표지판을 배치한다.</desc>
+  <defs>
+    <pattern id="map" width="154" height="112" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <rect width="154" height="112" fill="#eaf0ef"/>
+      <path d="M0 25h154M0 86h154M32 0v112M117 0v112" stroke="#fff" stroke-width="10"/>
+      <path d="M0 54h154M72 0v112" stroke="#dce8e5" stroke-width="3"/>
+    </pattern>
+    <g id="lights">
+      <rect width="147" height="44" rx="11" fill="#172532"/>
+      <circle cx="24" cy="22" r="7" fill="#fb7e78"/>
+      <circle cx="48" cy="22" r="7" fill="#596c79"/>
+      <circle cx="72" cy="22" r="7" fill="#8be6ad"/>
+      <text x="118" y="23" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-size="17">17초</text>
+    </g>
+    <g id="details">
+      <rect width="147" height="103" rx="11" fill="#273949"/>
+      <text x="14" y="25" fill="#fff" font-size="14">신호까지 194m</text>
+      <text x="14" y="55" fill="#ffaaa6" font-size="17">↑ 직진 17초</text>
+      <text x="14" y="82" fill="#a0efbe" font-size="17">← 좌회전 8초</text>
+    </g>
+  </defs>
+  <g font-family="Malgun Gothic, Apple SD Gothic Neo, Noto Sans CJK KR, sans-serif">
+    <rect width="960" height="560" fill="#f8fafb"/>
+    <text x="280" y="49" text-anchor="middle" font-size="24" font-weight="700" fill="#172532">티맵</text>
+    <text x="680" y="49" text-anchor="middle" font-size="24" font-weight="700" fill="#172532">네이버지도</text>
+
+    <g transform="translate(100 70)">
+      <rect width="360" height="409" rx="18" fill="url(#map)" stroke="#b8cac6" stroke-width="1.5"/>
+      <path d="M296 409v-84l-51-62V179" fill="none" stroke="#527bd7" stroke-width="10" stroke-linejoin="round" opacity=".65"/>
+      <circle cx="296" cy="360" r="8" stroke="#fff" stroke-width="3" fill="#527bd7"/>
+      <path d="M24 58v211" stroke="#68838c" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <use href="#lights" x="24" y="58"/>
+      <use href="#details" x="24" y="116"/>
+      <text x="187" y="85" fill="#263b48" font-size="15">순정 신호등</text>
+      <text x="187" y="154" fill="#263b48" font-size="15">방향별 신호색</text>
+      <text x="187" y="177" fill="#263b48" font-size="15">및 남은 시간</text>
+      <text x="24" y="294" fill="#38515c" font-size="14">두 패널의 왼쪽 기준선 맞춤</text>
+    </g>
+
+    <g transform="translate(500 70)">
+      <rect width="360" height="409" rx="18" fill="url(#map)" stroke="#b8cac6" stroke-width="1.5"/>
+      <path d="M294 409v-96l-43-54V160" fill="none" stroke="#398872" stroke-width="10" stroke-linejoin="round" opacity=".65"/>
+      <circle cx="294" cy="360" r="8" stroke="#fff" stroke-width="3" fill="#398872"/>
+      <path d="M24 58v235" stroke="#68838c" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <use href="#lights" x="24" y="58"/>
+      <use href="#details" x="24" y="116"/>
+      <rect x="24" y="234" width="147" height="67" rx="11" fill="#fff" stroke="#acbdbb"/>
+      <text x="38" y="266" fill="#172532" font-size="23" font-weight="700">42</text>
+      <text x="38" y="286" fill="#38515c" font-size="12">km/h</text>
+      <circle cx="135" cy="268" r="19" fill="#fff" stroke="#be424a" stroke-width="3"/>
+      <text x="135" y="274" fill="#172532" text-anchor="middle" font-size="16" font-weight="700">50</text>
+      <rect x="24" y="314" width="147" height="42" rx="11" fill="#fff" stroke="#acbdbb"/>
+      <path d="M38 346l11-21 11 21z" fill="#ffdc81" stroke="#8b611d" stroke-width="1.5"/>
+      <text x="67" y="340" fill="#263b48" font-size="14">방지턱 80m</text>
+      <text x="187" y="85" fill="#263b48" font-size="15">순정 신호등</text>
+      <text x="187" y="154" fill="#263b48" font-size="15">방향별 신호색</text>
+      <text x="187" y="177" fill="#263b48" font-size="15">및 남은 시간</text>
+      <text x="187" y="262" fill="#263b48" font-size="15">현재 속도</text>
+      <text x="187" y="285" fill="#263b48" font-size="15">카메라 제한속도</text>
+      <text x="187" y="340" fill="#263b48" font-size="15">안전운전 표지판</text>
+    </g>
+
+    <text x="480" y="518" text-anchor="middle" font-size="15" fill="#38515c">배치 설명용 예시 · 화살표, 숫자와 색상은 예시 데이터입니다.</text>
+  </g>
+</svg>

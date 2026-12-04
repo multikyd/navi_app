@@ -52,7 +52,26 @@ public final class NaverPlaceSearch {
  }
  static final class Request {volatile boolean cancelled;volatile HttpURLConnection connection;void cancel(){cancelled=true;HttpURLConnection c=connection;if(c!=null)c.disconnect();}void check()throws IOException{if(cancelled)throw new IOException("Cancelled");}}
  static Location current(Context c){try{Class<?> type=c.getClassLoader().loadClass("com.skt.tmap.engine.navigation.location.TmapLocationManager");Object manager=type.getMethod("getInstance").invoke(null);return (Location)type.getMethod("getCurrentPosition").invoke(manager);}catch(Exception e){return null;}}
- static Location mapCenter(Context c){try{Class<?> type=c.getClassLoader().loadClass("com.skt.tmap.p");Object state=type.getMethod("a",Context.class).invoke(null,c);Object point=RouteRequest.field(type,"F").get(state);if(point==null)return null;double x=((Number)RouteRequest.get(point,"getLongitude")).doubleValue(),y=((Number)RouteRequest.get(point,"getLatitude")).doubleValue();if(!coordinate(x,y))return null;Location at=new Location("mapCenter");at.setLongitude(x);at.setLatitude(y);return at;}catch(Exception e){return null;}}
+ static Location mapCenter(Context context){
+  try{
+   Class<?> store=context.getClassLoader().loadClass("com.skt.tmap.k");
+   Object manager=store.getMethod("a",Context.class).invoke(null,context);
+   Object point=RouteRequest.field(store,"F").get(manager);
+   if(point==null)return null;
+   double x=((Number)RouteRequest.get(point,"getLongitude")).doubleValue();
+   double y=((Number)RouteRequest.get(point,"getLatitude")).doubleValue();
+   if(!coordinate(x,y))return null;
+   Location center=new Location("mapCenter");
+   center.setLongitude(x);
+   center.setLatitude(y);
+   return center;
+  }catch(ReflectiveOperationException|RuntimeException error){
+   RouteDiagnostics.event("naver_place_center_unavailable",error.getClass().getSimpleName());
+   return null;
+  }catch(Exception error){
+   return null;
+  }
+ }
  static Location searchCenter(Context c,boolean myLocation){Location at=myLocation?current(c):mapCenter(c);return at!=null&&coordinate(at.getLongitude(),at.getLatitude())?new Location(at):null;}
  static String searchUrl(String query,Location at,boolean distanceSort)throws Exception{if(at==null||!coordinate(at.getLongitude(),at.getLatitude()))throw new IOException("Search center unavailable");return "https://apis.naver.com/mapmobileapps/maps-search/allSearch?query="+URLEncoder.encode(query,"UTF-8")+"&type=all&displayCount=20&page=1&siteSort="+(distanceSort?"1":"0")+"&searchCoord="+URLEncoder.encode(at.getLongitude()+";"+at.getLatitude(),"UTF-8");}
  static boolean coordinate(double x,double y){return Double.isFinite(x)&&Double.isFinite(y)&&x>=-180&&x<=180&&y>=-90&&y<=90&&(x!=0||y!=0);}
@@ -102,10 +121,6 @@ public final class NaverPlaceSearch {
    try{
     Panel panel=new Panel(owner,query==null?"":query);
     panel.closeHostOnDismiss=true;
-    if(searchCenter(owner,false)==null&&searchCenter(owner,true)!=null){
-     panel.myLocation=true;
-     panel.position.setText("내 위치 중심 ▾");
-    }
     panel.open();
    }catch(RuntimeException error){
     RouteDiagnostics.event("aria_naver_place_open_failed",error.getClass().getSimpleName());
@@ -143,7 +158,18 @@ public final class NaverPlaceSearch {
   void choices(String title,String[] values,int selected,java.util.function.IntConsumer changed){ArrayAdapter<String> adapter=new ArrayAdapter<String>(a,android.R.layout.simple_list_item_single_choice,values){@Override public View getView(int i,View recycled,ViewGroup parent){CheckedTextView view=(CheckedTextView)super.getView(i,recycled,parent);view.setTextColor(palette.text);view.setTextSize(16);view.setBackgroundColor(palette.background);view.setCheckMarkTintList(ColorStateList.valueOf(palette.blue));return view;}};AlertDialog picker=new AlertDialog.Builder(a).setTitle(title).setSingleChoiceItems(adapter,selected,(d,index)->{d.dismiss();changed.accept(index);}).setNegativeButton("취소",null).create();picker.show();}
   void choosePosition(){choices("검색 위치 설정",new String[]{"현재 지도 중심","내 위치 중심"},myLocation?1:0,index->{myLocation=index==1;position.setText((myLocation?"내 위치 중심":"현재 지도 중심")+" ▾");if(!input.getText().toString().trim().isEmpty())search();});}
   void chooseSort(){choices("정렬 기준",new String[]{"관련도순","거리순"},distanceSort?1:0,index->{distanceSort=index==1;sort.setText((distanceSort?"거리순":"관련도순")+" ▾");if(!input.getText().toString().trim().isEmpty())search();});}
-  void search(){String q=input.getText().toString().trim();if(q.isEmpty()){input.setError("검색어를 입력해 주세요.");return;}if(q.length()>200){input.setError("200자 이하로 입력해 주세요.");return;}if(request!=null)request.cancel();Request next=new Request();request=next;int epoch=++generation;lastResults=new JSONArray();rows.removeAllViews();Location center=searchCenter(a,myLocation);if(center==null){status.setText(myLocation?"내 위치를 확인하지 못했습니다. 위치 설정을 확인해 주세요.":"지도 중심을 확인하지 못했습니다. 지도를 연 뒤 다시 검색해 주세요.");return;}boolean byDistance=distanceSort;status.setText("검색 중…");InputMethodManager keyboard=(InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);Context app=a.getApplicationContext();WORK.execute(()->{try{JSONArray found=query(app,q,next,center,byDistance);MAIN.post(()->{if(epoch!=generation||!dialog.isShowing()||a.isDestroyed())return;lastResults=found;status.setText(found.length()==0?"검색 결과가 없습니다.":"검색 결과 "+found.length()+"곳");for(int i=0;i<found.length();i++)try{add(found.getJSONObject(i));}catch(JSONException ignored){}RouteDiagnostics.event("naver_place_search_complete","count="+found.length()+" sort="+(byDistance?"distance":"accuracy"));});}catch(Exception error){MAIN.post(()->{if(epoch!=generation||!dialog.isShowing())return;status.setText(error instanceof UnknownHostException?"인터넷 연결을 확인한 뒤 다시 검색해 주세요.":error instanceof SocketTimeoutException?"검색 응답이 늦습니다. 다시 검색해 주세요.":"장소 검색에 실패했습니다. 다시 검색해 주세요.");RouteDiagnostics.event("naver_place_search_failed",error.getClass().getSimpleName());});}});}
+  Location resolveCenter(){
+   Location center=searchCenter(a,myLocation);
+   if(center==null&&!myLocation){
+    center=searchCenter(a,true);
+    if(center!=null){
+     myLocation=true;
+     position.setText("내 위치 중심 ▾");
+    }
+   }
+   return center;
+  }
+  void search(){String q=input.getText().toString().trim();if(q.isEmpty()){input.setError("검색어를 입력해 주세요.");return;}if(q.length()>200){input.setError("200자 이하로 입력해 주세요.");return;}if(request!=null)request.cancel();Request next=new Request();request=next;int epoch=++generation;lastResults=new JSONArray();rows.removeAllViews();Location center=resolveCenter();if(center==null){status.setText(myLocation?"내 위치를 확인하지 못했습니다. 위치 설정을 확인해 주세요.":"지도 중심을 확인하지 못했습니다. 지도를 연 뒤 다시 검색해 주세요.");return;}boolean byDistance=distanceSort;status.setText("검색 중…");InputMethodManager keyboard=(InputMethodManager)a.getSystemService(Context.INPUT_METHOD_SERVICE);if(keyboard!=null)keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);Context app=a.getApplicationContext();WORK.execute(()->{try{JSONArray found=query(app,q,next,center,byDistance);MAIN.post(()->{if(epoch!=generation||!dialog.isShowing()||a.isDestroyed())return;lastResults=found;status.setText(found.length()==0?"검색 결과가 없습니다.":"검색 결과 "+found.length()+"곳");for(int i=0;i<found.length();i++)try{add(found.getJSONObject(i));}catch(JSONException ignored){}RouteDiagnostics.event("naver_place_search_complete","count="+found.length()+" sort="+(byDistance?"distance":"accuracy"));});}catch(Exception error){MAIN.post(()->{if(epoch!=generation||!dialog.isShowing())return;status.setText(error instanceof UnknownHostException?"인터넷 연결을 확인한 뒤 다시 검색해 주세요.":error instanceof SocketTimeoutException?"검색 응답이 늦습니다. 다시 검색해 주세요.":"장소 검색에 실패했습니다. 다시 검색해 주세요.");RouteDiagnostics.event("naver_place_search_failed",error.getClass().getSimpleName());});}});}
   void add(JSONObject place)throws JSONException{
    String name=place.getString("name"),category=place.optString("category","");LinearLayout row=new LinearLayout(a);row.setOrientation(1);row.setPadding(0,dp(a,16),0,dp(a,20));row.setContentDescription(name);row.setOnClickListener(v->confirm(place));
    TextView title=text(name,16);title.setTextColor(palette.blue);title.setLineSpacing(dp(a,3),1);if(!category.isEmpty()){SpannableString label=new SpannableString(name+" "+category);label.setSpan(new ForegroundColorSpan(palette.secondary),name.length()+1,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);label.setSpan(new RelativeSizeSpan(.80f),name.length()+1,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);title.setText(label);}row.addView(title);

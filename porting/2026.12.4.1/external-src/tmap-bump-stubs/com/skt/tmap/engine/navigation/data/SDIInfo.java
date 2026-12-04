@@ -1,0 +1,1 @@
+package com.skt.tmap.engine.navigation.data; public class SDIInfo {public int nSdiType,nSdiDist,nSdiID; public double vpSdiPointLat,vpSdiPointLon;}

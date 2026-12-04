@@ -1,0 +1,1 @@
+package com.skt.tmap.engine.navigation.data; public class TBTInfo {public int nTBTDist; public short nTBTTurnType; public double vpTBTPointLat,vpTBTPointLon;}

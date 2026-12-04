@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.kisa.portprobe" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <application android:label="Kisa navigation port probe" android:allowBackup="false"/>
+    <instrumentation android:name=".TmapPortProbe" android:targetPackage="com.skt.tmap.ku"/>
+    <instrumentation android:name=".TmapPlaceSearchProbe" android:targetPackage="com.skt.tmap.ku"/>
+</manifest>

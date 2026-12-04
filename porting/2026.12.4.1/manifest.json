@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "build": "2026.12.4.1-arm64",
+  "architecture": "arm64-v8a",
+  "apps": [
+    {
+      "id": "tmap",
+      "architecture": "arm64-v8a",
+      "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "apk": {
+        "filename": "tmap-c4-arm64.apk",
+        "bytes": 85905545,
+        "sha256": "6ffbc580df5e0b2ea9bfcd619195e537952959e85538aca1e98c55a6b3a42ba1"
+      },
+      "archive": {
+        "format": "zip",
+        "filename": "tmap-c4-arm64.zip",
+        "bytes": 74535077,
+        "sha256": "9f43b59df66f9e7b0a35097fb5e64bd8cb3a14cf31ca807637a26a4f874295c3",
+        "parts": [
+          {
+            "path": "packages/tmap-c4-arm64.zip",
+            "bytes": 74535077,
+            "sha256": "9f43b59df66f9e7b0a35097fb5e64bd8cb3a14cf31ca807637a26a4f874295c3"
+          }
+        ]
+      },
+      "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
+      "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
+      "update_build": 2026120401,
+      "modified_version": "2026.12.4.1",
+      "package_name": "com.skt.tmap.ku",
+      "release_notes": "티맵 11.9.1.4179, 네이버지도 6.13.1.2 기반으로 갱신"
+    },
+    {
+      "id": "naver-map",
+      "architecture": "arm64-v8a",
+      "package": "package: name='com.nhn.android.nmap' versionCode='61301001' versionName='6.13.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
+      "apk": {
+        "filename": "naver-map-c4-arm64.apk",
+        "bytes": 206225337,
+        "sha256": "108bd98c16637c24472cc1a16c5074e4dfcb602f30cb812d0380d8168ad1b184"
+      },
+      "archive": {
+        "format": "zip",
+        "filename": "naver-map-c4-arm64.zip",
+        "bytes": 135400377,
+        "sha256": "f0b067e5afcbffed24beabd0226c2a514884af5f851b568582eacf4f3346f2b6",
+        "parts": [
+          {
+            "path": "packages/naver-map-c4-arm64.zip.part001",
+            "bytes": 83886080,
+            "sha256": "4c079a2d4b22275c79b5696ca0f07720d5b83b435d7e4eb18ef2c1155d4341f2"
+          },
+          {
+            "path": "packages/naver-map-c4-arm64.zip.part002",
+            "bytes": 51514297,
+            "sha256": "afa2f778158def059b447bc0cec368f55f63071c162f4c30d786490b6c25e77a"
+          }
+        ]
+      },
+      "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
+      "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
+      "update_build": 2026120401,
+      "modified_version": "2026.12.4.1",
+      "package_name": "com.nhn.android.nmap",
+      "release_notes": "티맵 11.9.1.4179, 네이버지도 6.13.1.2 기반으로 갱신"
+    }
+  ],
+  "auto_download_wifi": true
+}

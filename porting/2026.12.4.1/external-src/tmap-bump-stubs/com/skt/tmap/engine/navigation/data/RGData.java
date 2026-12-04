@@ -1,0 +1,27 @@
+package com.skt.tmap.engine.navigation.data; public class RGData {public TBTInfo stGuidePoint;public AheadLinkData[] aheadLinkData;public int RGData;
+public int SDIInfo;
+public boolean bSDI;
+public boolean bSDIPlus;
+public boolean bSdiPlusBlockSection;
+public boolean bSdiPlusTarget;
+public int nPosAngle;
+public int nPosSpeed;
+public int nSdiPlusBlockDist;
+public int nSdiPlusBlockSpeed;
+public int nSdiPlusBlockTime;
+public int nSdiPlusBlockType;
+public int nSdiPlusDist;
+public int nSdiPlusID;
+public int nSdiPlusObjectCnt;
+public int nSdiPlusPlayList;
+public int nSdiPlusSection;
+public int nSdiPlusSpeedLimit;
+public int nSdiPlusType;
+public int sdiCount;
+public SDIInfo[] sdiInfo;
+public double vpPosPointLat;
+public double vpPosPointLon;
+public double vpSdiPlusCurrentPosLat;
+public double vpSdiPlusCurrentPosLon;
+public double vpSdiPlusPointLat;
+public double vpSdiPlusPointLon;}

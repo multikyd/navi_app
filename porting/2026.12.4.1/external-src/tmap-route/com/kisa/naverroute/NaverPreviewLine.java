@@ -1,0 +1,39 @@
+package com.kisa.naverroute;
+import java.nio.*;import java.lang.reflect.*;import java.util.*;import org.json.*;
+/** Display geometry only. No mesh/link IDs and no driving binary are generated here. */
+final class NaverPreviewLine {
+ static final class RoadLabel {String name;double weight,longest;int point;RoadLabel(String s){name=s;}}
+ static ArrayList<RoadLabel> labels(EngineImporter.Shape shape,JSONObject route)throws Exception{
+  LinkedHashMap<String,RoadLabel> named=new LinkedHashMap<>();JSONArray roads=route.optJSONArray("roads");
+  if(roads!=null)for(int i=0;i<roads.length();i++){JSONObject road=roads.getJSONObject(i);String name=road.optString("name","").trim();int start=road.optInt("pointIndex",-1),count=road.optInt("pointCount",0),end=start+count-1;if(name.isEmpty()||start<0||count<2||end>=shape.originalToPoint.length)continue;int a=shape.originalToPoint[start],b=shape.originalToPoint[end];double length=shape.points.get(b).s-shape.points.get(a).s;if(length<=0)continue;RoadLabel label=named.get(name);if(label==null){label=new RoadLabel(name);named.put(name,label);}label.weight+=length;if(length>label.longest){label.longest=length;double center=(shape.points.get(a).s+shape.points.get(b).s)/2;label.point=a;while(label.point<b&&shape.points.get(label.point).s<center)label.point++;}}
+  ArrayList<RoadLabel> result=new ArrayList<>(named.values());result.sort((a,b)->Double.compare(b.weight,a.weight));if(result.size()>2)result=new ArrayList<>(result.subList(0,2));return result;
+ }
+ static ArrayList<int[]> traffic(EngineImporter.Shape shape,JSONObject route)throws Exception{
+  int[] codes=new int[shape.points.size()-1];JSONArray spans=route.optJSONArray("traffics");
+  if(spans!=null)for(int i=0;i<spans.length();i++){JSONObject span=spans.getJSONObject(i);int first=span.optInt("pointIndex",-1),count=span.optInt("pointCount",0),last=first+count-1,code=span.optInt("congestion",0);if(first<0||count<2||last<first||last>=shape.originalToPoint.length||code<0||code>3)continue;int a=shape.originalToPoint[first],b=shape.originalToPoint[last];for(int j=a;j<b;j++)codes[j]=code==3?4:code;}
+  ArrayList<int[]> rows=new ArrayList<>();for(int a=0;a<codes.length;){int b=a+1;while(b<codes.length&&codes[b]==codes[a])b++;rows.add(new int[]{a,b,codes[a]});a=b;}return rows;
+ }
+ static int align(int n,int a){return (n+a-1)&-a;}
+ static ByteBuffer render(JSONObject response)throws Exception{
+  EngineImporter.Shape shape=RouteRequest.shape(response);JSONObject route=response.getJSONArray("routes").getJSONObject(0);int n=shape.points.size();if(n<2||n>65535)throw new IllegalArgumentException("Preview point count");ArrayList<int[]> rows=traffic(shape,route);ArrayList<RoadLabel> names=labels(shape,route);int count=rows.size(),vertices=68+16*count,coordinates=vertices+4,namesVector=coordinates+16*n,cursor=namesVector+4+4*names.size();int[] tables=new int[names.size()];byte[][] text=new byte[names.size()][];
+  for(int i=0;i<names.size();i++){text[i]=names.get(i).name.getBytes(EngineImporter.KOREAN);tables[i]=align(cursor+8,8)+4;cursor=align(tables[i]+28+text[i].length+1,4);}
+  // MainRoadRenderer uses the display endpoints to position and avoid overlapping labels.
+  int waypoints=cursor;cursor+=12;int[] ends=new int[2];for(int i=0;i<2;i++){ends[i]=align(cursor+8,8)+4;cursor=ends[i]+20;}
+  ByteBuffer b=ByteBuffer.allocateDirect(cursor).order(ByteOrder.LITTLE_ENDIAN);b.putInt(0,32);b.putShort(8,(short)20);b.putShort(10,(short)32);b.putShort(12,(short)4);b.putShort(16,(short)12);b.putShort(20,(short)16);b.putShort(22,(short)20);if(!names.isEmpty())b.putShort(24,(short)24);b.putShort(26,(short)28);b.putInt(32,24);b.putInt(36,28);b.putInt(44,vertices-44);b.put(48,(byte)1);b.putInt(52,1);if(!names.isEmpty())b.putInt(56,namesVector-56);b.putInt(60,waypoints-60);b.putInt(64,count);
+  for(int i=0;i<count;i++){int offset=68+16*i;int[] row=rows.get(i);b.putShort(offset,(short)row[2]);b.putInt(offset+8,row[0]);b.putInt(offset+12,row[1]);}
+  b.putInt(vertices,n);for(int i=0;i<n;i++){EngineImporter.P p=shape.points.get(i);b.putDouble(coordinates+16*i,p.lon);b.putDouble(coordinates+8+16*i,p.lat);}
+  b.putInt(namesVector,names.size());for(int i=0;i<names.size();i++){int table=tables[i],vt=table-8,slot=namesVector+4+4*i;EngineImporter.P p=shape.points.get(names.get(i).point);b.putInt(slot,table-slot);b.putShort(vt,(short)8);b.putShort(vt+2,(short)24);b.putShort(vt+4,(short)4);b.putShort(vt+6,(short)20);b.putInt(table,8);b.putDouble(table+4,p.lon);b.putDouble(table+12,p.lat);b.putInt(table+20,4);b.putInt(table+24,text[i].length);for(int j=0;j<text[i].length;j++)b.put(table+28+j,text[i][j]);}
+  b.putInt(waypoints,2);for(int i=0;i<2;i++){int table=ends[i],vt=table-8,slot=waypoints+4+i*4;EngineImporter.P p=shape.points.get(i==0?0:n-1);b.putInt(slot,table-slot);b.putShort(vt,(short)6);b.putShort(vt+2,(short)20);b.putShort(vt+4,(short)4);b.putInt(table,8);b.putDouble(table+4,p.lon);b.putDouble(table+12,p.lat);}
+  return b;
+ }
+ static void apply(Object preview,JSONObject response)throws Exception{
+  ClassLoader cl=preview.getClass().getClassLoader();EngineImporter.Shape shape=RouteRequest.shape(response);int n=shape.points.size();ByteBuffer b=render(response);
+  if(cl.loadClass("com.skt.tmap.navirenderer.route.RouteLineData").getMethod("decodeByteBuffer",ByteBuffer.class).invoke(null,b)==null)throw new IllegalArgumentException("Preview line rejected");
+  Class<?> renderClass=cl.loadClass("com.skt.tmap.engine.navigation.data.RouteRenderData");Constructor<?> ctor=renderClass.getDeclaredConstructor();ctor.setAccessible(true);Object render=ctor.newInstance();RouteRequest.set(render,"byteBuffer",b);
+  List<?> infos=(List<?>)RouteRequest.field(preview.getClass(),"routeInfos").get(preview);Object original=infos.get(0),copy=original.getClass().getConstructor().newInstance();for(Field field:original.getClass().getFields())if(!Modifier.isFinal(field.getModifiers())&&!Modifier.isStatic(field.getModifiers()))field.set(copy,field.get(original));Object originalSummary=RouteRequest.field(copy.getClass(),"summaryInfo").get(copy),summary=originalSummary.getClass().getConstructor().newInstance();for(Field field:originalSummary.getClass().getFields())if(!Modifier.isStatic(field.getModifiers())&&!Modifier.isFinal(field.getModifiers()))field.set(summary,field.get(originalSummary));JSONObject cost=response.getJSONArray("routes").getJSONObject(0).getJSONObject("summary");RouteRequest.set(summary,"nTotalTime",(int)Math.ceil(cost.getDouble("duration")/1000));RouteRequest.set(summary,"nTotalDist",cost.getInt("distance"));int toll=cost.optInt("tollFare",0);if(toll<0||toll%10!=0||toll/10>32767)throw new IllegalArgumentException("Unsupported preview toll");RouteRequest.set(summary,"usTallFee",(short)(toll/10));ArrayList<RoadLabel> roadLabels=labels(shape,response.getJSONArray("routes").getJSONObject(0));String[] roadNames=new String[roadLabels.size()];for(int i=0;i<roadNames.length;i++)roadNames[i]=roadLabels.get(i).name;RouteRequest.set(summary,"szRoadNames",roadNames);RouteRequest.set(copy,"summaryInfo",summary);RouteRequest.set(copy,"renderData",render);RouteRequest.set(preview,"routeInfos",new ArrayList<>(Collections.singletonList(copy)));
+  DualNavigation.PREVIEW_NATIVE.put(preview,DualNavigation.nativeCopy(preview));
+  DualNavigation.PREVIEW_IDS.put(String.valueOf(RouteRequest.field(copy.getClass(),"id").get(copy)),DualNavigation.PREVIEW_NATIVE.get(preview));while(DualNavigation.PREVIEW_IDS.size()>64)DualNavigation.PREVIEW_IDS.remove(DualNavigation.PREVIEW_IDS.keySet().iterator().next());
+  RouteDiagnostics.event("naver_preview_line_ready","points="+n+" traffic_spans="+traffic(shape,response.getJSONArray("routes").getJSONObject(0)).size()+" roads="+java.util.Arrays.toString(roadNames)+" display_only=true");
+ }
+ private NaverPreviewLine(){}
+}

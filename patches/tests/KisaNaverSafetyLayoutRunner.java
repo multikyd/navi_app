@@ -28,6 +28,8 @@ public final class KisaNaverSafetyLayoutRunner extends Instrumentation {
         Class<?> gap = cl.loadClass("com.kisa.naver.SignalLayoutGap");
         Method set = gap.getDeclaredMethod("setHeight", float.class);
         set.setAccessible(true);
+        Method reserve = gap.getDeclaredMethod("reserveBelow", float.class);
+        reserve.setAccessible(true);
         Method padding = slot.getMethod("n");
         Method top = padding.getReturnType().getMethod("a");
         float original = (float) top.invoke(padding.invoke(sample));
@@ -43,15 +45,19 @@ public final class KisaNaverSafetyLayoutRunner extends Instrumentation {
                 if (types[i] == slot) values[i] = sample;
                 else if (types[i] == float.class) values[i] = 0f;
                 else if (types[i] == boolean.class) values[i] = false;
+                else if (types[i].getName().equals("androidx.compose.ui.unit.Dp")) values[i] = null;
                 else supported = false;
               }
               if (supported) { fixture = ctor.newInstance(values); break; }
             }
             if (fixture == null) throw new AssertionError("Missing layout fixture for " + mode);
-            Method getter = layout.getMethod(mode.equals("SafeDriving") ? "p" : "G");
+            Method getter = layout.getMethod(mode.equals("SafeDriving") ? "p" : "H");
             set.invoke(null, 72f);
             float moved = (float) top.invoke(padding.invoke(getter.invoke(fixture)));
             if (Math.abs(moved - original - 72f) > .01f) throw new AssertionError(mode + " safety slot did not move");
+            reserve.invoke(null, original+108f);
+            float topAfterPanel = (float) top.invoke(padding.invoke(getter.invoke(fixture)));
+            if (Math.abs(topAfterPanel-original-108f)>.01f) throw new AssertionError(mode+" safety slot overlaps the panel");
             set.invoke(null, 0f);
             if (getter.invoke(fixture) != sample) throw new AssertionError(mode + " did not restore native spacing");
           }

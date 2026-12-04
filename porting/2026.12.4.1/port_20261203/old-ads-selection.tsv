@@ -1,0 +1,5 @@
+status
+X	X	X	X	X	Lcom/skt/tmap/network/frontman/SplashAdDto;->placeholder()V
+X	X	X	X	X	Lcom/skt/tmap/network/frontman/TmapAdManagerResponseDto;->placeholder()V
+X	X	X	X	X	Lcom/skt/tmap/mvp/viewmodel/TmapNewHomeViewModel;->placeholder()V
+X	X	X	X	X	Lcom/skt/tmap/adview/DynamicAdView;->placeholder()V

@@ -4,6 +4,7 @@ import android.app.*;
 import android.os.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
@@ -54,8 +55,8 @@ public final class NaverBridge {
         if(!cfg.exists()) Files.write(cfg.toPath(),"{\"version\":1,\"show_panel\":true,\"targets\":[]}".getBytes(StandardCharsets.UTF_8));
       }
       app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
-        public void onActivityResumed(Activity a){CompanionMode.intent(a);activity=new WeakReference<>(a);SignalLayoutGap.configure(a);RecordingWatchdog.resumed(a);DestinationSuggestions.refresh(a);}
-        public void onActivityPaused(Activity a){RecordingWatchdog.paused(a);if(activity.get()==a){activity.clear();TextView p=panel.get();if(p!=null)p.setVisibility(View.GONE);}}
+        public void onActivityResumed(Activity a){CompanionMode.intent(a);activity=new WeakReference<>(a);refreshNativePanel();RecordingWatchdog.resumed(a);DestinationSuggestions.refresh(a);}
+        public void onActivityPaused(Activity a){RecordingWatchdog.paused(a);if(activity.get()==a){activity.clear();SignalLayoutGap.reserveBelow(0);TextView p=panel.get();if(p!=null)p.setVisibility(View.GONE);}}
         public void onActivityCreated(Activity a,Bundle b){CompanionMode.intent(a);}
         public void onActivityStarted(Activity a){}
         public void onActivityStopped(Activity a){}
@@ -195,14 +196,7 @@ public final class NaverBridge {
       latest=event;publish(event);
       sendRoute(s,now);
       publish(new JSONObject().put("source","naver-map").put("timestamp_ms",System.currentTimeMillis()).put("simulation",simulation).put("ssinf",signals));
-      android.text.SpannableStringBuilder display=new android.text.SpannableStringBuilder();
-      if(bump!=null)display.append("방지턱 ").append(String.valueOf(bump.optInt("distance"))).append(" m");
-      CharSequence signalRows=com.kisa.transport.SignalPanel.render(signals,0);
-      if(signalRows.length()>0){
-        if(display.length()>0)display.append('\n');
-        display.append(signalRows);
-      }
-      panelText=new android.text.SpannedString(display);
+      panelText=bump==null?"":"방지턱 "+bump.optInt("distance")+" m";
       main.post(()->updatePanel());
       if(++packetNumber%10==0)Log.i(TAG,"mode="+name(call(s,"getMode"))+" peers="+peers.size()+" sdi="+rg.optInt("nSdiType")+" signal="+signals.optInt("distance"));
     }catch(Throwable e){panelText="";main.post(()->updatePanel());error(e);}
@@ -236,7 +230,8 @@ public final class NaverBridge {
     for(Object signal:list(call(s,"getTrafficSignal"))){double d=number(call(signal,"getDistance-Y4BO_gI"));Object loc=call(call(signal,"getInfo"),"getLocation");
       if(d>=0&&d<min&&d<=1000&&BridgeMath.ahead(a,b,heading,lat(loc),lon(loc))){best=signal;min=d;}}
     if(best==null)return out;
-    Object info=call(best,"getInfo"),loc=call(info,"getLocation");JSONArray raw=new JSONArray();long wall=System.currentTimeMillis();boolean valid=false;
+    Object info=call(best,"getInfo"),loc=call(info,"getLocation");JSONArray raw=new JSONArray();
+    JSONObject deadlines=new JSONObject();long elapsed=SystemClock.elapsedRealtime(),wall=System.currentTimeMillis();boolean valid=false;
     for(Object detail:list(call(best,"getTrafficSignals"))){String dir=name(call(detail,"getType")).toLowerCase(Locale.ROOT).replace("u_turn","uturn");
       if(!Arrays.asList(dirs).contains(dir))continue;
       long expiry=((Number)call(detail,"getOutdateDtMillis")).longValue();
@@ -248,9 +243,15 @@ public final class NaverBridge {
       boolean red=states.contains("RED"),green=states.contains("GREEN"),yellow=states.contains("YELLOW");
       if((red?1:0)+(green?1:0)+(yellow?1:0)!=1)continue;
       int n=red?3:green?6:8;out.put(dir,red?"RED_LIGHT_ON":green?"GREEN_LIGHT_ON":"YELLOW_LIGHT_ON").put(dir+"_int",n).put(dir+"_remain_time",remaining);valid=true;
+      deadlines.put(dir,elapsed+expiry-wall);
     }
     out.put("raw_naver_signals",raw);
-    if(valid)out.put("distance",(int)Math.round(min)).put("lat",lat(loc)).put("lon",lon(loc));
+    if(valid){
+      int distance=(int)Math.round(min);
+      out.put("distance",distance).put("lat",lat(loc)).put("lon",lon(loc));
+      try{NaverSignalLayout.updateSample(((Number)call(info,"getMid")).intValue(),out,deadlines);}
+      catch(Exception ignored){}
+    }
     return out;
   }
   private static synchronized void touch(String ip){
@@ -282,29 +283,53 @@ public final class NaverBridge {
       }
     }catch(Throwable ignored){peer.queue.clear();try{Thread.sleep(1500);}catch(InterruptedException stop){return;}}}
   }
+  private static final Runnable refreshPanel = NaverBridge::updatePanel;
+  static void refreshNativePanel() {
+    main.removeCallbacks(refreshPanel);
+    main.post(refreshPanel);
+  }
+
   private static void updatePanel(){
+    main.removeCallbacks(refreshPanel);
     try{Activity a=activity.get();if(a==null||a.isFinishing())return;
+      FrameLayout root=a.findViewById(android.R.id.content);
+      if(root==null)return;
+      Rect signal=NaverSignalLayout.anchor(root);
+      CharSequence directions=signal==null?"":NaverSignalLayout.text();
+      CharSequence bump=panelText;
+      CharSequence text=directions.length()==0?bump:bump.length()==0?directions:
+          new android.text.SpannableStringBuilder(directions).append('\n').append(bump);
+      boolean visible=!CompanionMode.background()&&showPanel&&text.length()>0;
+      if(visible&&directions.length()>0)main.postDelayed(refreshPanel,250);
+      if(!visible||signal==null)SignalLayoutGap.reserveBelow(0);
       TextView p=panel.get();if(p==null||p.getContext()!=a){
+        if(!visible)return;
         if(p!=null&&p.getParent() instanceof ViewGroup)((ViewGroup)p.getParent()).removeView(p);
         p=new TextView(a);p.setTag("kisa-naver-signal");p.setTextSize(16);p.setTextColor(Color.WHITE);p.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,8));
         GradientDrawable bg=new GradientDrawable();bg.setColor(0xdd16202c);bg.setCornerRadius(dp(a,10));p.setBackground(bg);p.setClickable(false);p.setFocusable(false);
-        FrameLayout content=a.findViewById(android.R.id.content);if(content==null)return;
         FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT,Gravity.TOP|Gravity.START);lp.leftMargin=dp(a,12);lp.topMargin=dp(a,210);
-        content.addView(p,lp);panel=new WeakReference<>(p);
+        root.addView(p,lp);panel=new WeakReference<>(p);
       }
-      CharSequence text=panelText;boolean appeared=p.getText().length()==0&&text.length()>0;
-      p.setText(text);p.setTextColor(Color.WHITE);p.setVisibility(!CompanionMode.background()&&showPanel&&text.length()>0?View.VISIBLE:View.GONE);p.bringToFront();
-      if(p.getVisibility()==View.VISIBLE){FrameLayout root=(FrameLayout)p.getParent();p.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth()/2,View.MeasureSpec.AT_MOST),View.MeasureSpec.makeMeasureSpec(root.getHeight()/2,View.MeasureSpec.AT_MOST));
-        if(appeared){
-          // The native signal can enter the Compose layout on the next frame.
-          main.postDelayed(()->{
-            if(activity.get()!=a||a.isFinishing())return;
-            com.kisa.transport.ComposeRegions.invalidate(root);
-            updatePanel();
-          },180);
-        }
+      if(!visible){p.setVisibility(View.GONE);return;}
+      if(!p.getText().equals(text))p.setText(text);
+      p.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth()/2,View.MeasureSpec.AT_MOST),
+          View.MeasureSpec.makeMeasureSpec(root.getHeight()/2,View.MeasureSpec.AT_MOST));
+      p.setVisibility(View.VISIBLE);
+      if(signal==null){
         com.kisa.transport.GuidancePlacement.place(root,p,true);
+      }else{
+        FrameLayout.LayoutParams layout=(FrameLayout.LayoutParams)p.getLayoutParams();
+        int top=signal.bottom+dp(a,6),left=Math.max(0,signal.left);
+        if(layout.gravity!=(Gravity.TOP|Gravity.LEFT)||layout.topMargin!=top||layout.leftMargin!=left){
+          layout.gravity=Gravity.TOP|Gravity.LEFT;
+          layout.topMargin=top;
+          layout.leftMargin=left;
+          p.setLayoutParams(layout);
+        }
+        float density=a.getResources().getDisplayMetrics().density;
+        SignalLayoutGap.reserveBelow((float)Math.ceil((top+p.getMeasuredHeight())/density)+18);
       }
+      p.bringToFront();
     }catch(Throwable e){error(e);}
   }
   public static JSONObject health()throws Exception{long now=SystemClock.elapsedRealtime();Object s=session;return new JSONObject().put("version",1).put("package","com.nhn.android.nmap").put("token",CompanionMode.token).put("mode",s==null?"NONE":name(call(s,"getMode"))).put("main_age_ms",NaverHealth.mainAt==0?-1:now-NaverHealth.mainAt).put("position_age_ms",pointAt==0?-1:now-pointAt);}

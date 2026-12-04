@@ -85,7 +85,29 @@ public final class SignalPanel {
  public static void paused(Activity a){if(activity.get()==a){activity.clear();TextView p=view.get();if(p!=null)p.setVisibility(View.GONE);}}
  static int dp(Activity a,int n){return Math.round(a.getResources().getDisplayMetrics().density*n);}
  static boolean companion(Activity a){try{return Boolean.TRUE.equals(a.getClassLoader().loadClass("com.kisa.naverroute.DualNavigation").getMethod("recordOnly").invoke(null));}catch(Exception e){return false;}}
- public static CharSequence render(JSONObject data,long age){SpannableStringBuilder text=new SpannableStringBuilder();if(data==null||age>4000||data.optInt("distance",-1)<0)return text;int distance=data.optInt("distance");String[] keys={"straight","left","right","uturn"},arrows={"↑","←","→","↶"};for(int i=0;i<keys.length;i++){String state=data.optString(keys[i]);int color=state.equals("RED_LIGHT_ON")?0xffff6961:state.equals("GREEN_LIGHT_ON")?0xff42df85:state.equals("YELLOW_LIGHT_ON")?0xffffcb45:0;if(color==0)continue;int provided=data.optInt(keys[i]+"_remain_time",0);int remain=provided-(int)(Math.max(0,age)/1000);if(provided>0&&remain<=0)continue;if(text.length()==0)text.append("신호 ").append(String.valueOf(distance)).append("m");text.append('\n');int start=text.length();text.append(arrows[i]).append(" ●");if(remain>0)text.append(" ").append(String.valueOf(remain)).append("초");text.setSpan(new ForegroundColorSpan(color),start,text.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);}return text;}
+ public static CharSequence render(JSONObject data,long age){
+  return renderDirections(data,age,true);
+ }
+ public static CharSequence renderDirections(JSONObject data,long age,boolean includeDistance){
+  SpannableStringBuilder text=new SpannableStringBuilder();
+  if(data==null||age>4000||includeDistance&&data.optInt("distance",-1)<0)return text;
+  String[] keys={"straight","left","right","uturn"},arrows={"↑","←","→","↶"};
+  for(int i=0;i<keys.length;i++){
+   String state=data.optString(keys[i]);
+   int color=state.equals("RED_LIGHT_ON")?0xffff6961:state.equals("GREEN_LIGHT_ON")?0xff42df85:state.equals("YELLOW_LIGHT_ON")?0xffffcb45:0;
+   if(color==0)continue;
+   int provided=data.optInt(keys[i]+"_remain_time",0);
+   int remain=provided-(int)(Math.max(0,age)/1000);
+   if(provided>0&&remain<=0)continue;
+   if(includeDistance&&text.length()==0)text.append("신호 ").append(String.valueOf(data.optInt("distance"))).append("m");
+   if(text.length()>0)text.append('\n');
+   int start=text.length();
+   text.append(arrows[i]).append(" ●");
+   if(remain>0)text.append(" ").append(String.valueOf(remain)).append("초");
+   text.setSpan(new ForegroundColorSpan(color),start,text.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+  }
+  return text;
+ }
  static void update(){Activity a=activity.get();TextView p=view.get();if(a==null||a.isFinishing()||a.isDestroyed()||!a.getClass().getName().equals("com.skt.tmap.activity.TmapNaviActivity")||companion(a)){if(p!=null)p.setVisibility(View.GONE);return;}FrameLayout root=a.findViewById(android.R.id.content);if(root==null)return;CharSequence text=renderPanel(SystemClock.elapsedRealtime());if(text.length()==0){if(p!=null)p.setVisibility(View.GONE);return;}if(p==null||p.getContext()!=a){if(p!=null&&p.getParent() instanceof ViewGroup)((ViewGroup)p.getParent()).removeView(p);p=new TextView(a);p.setTag("kisa-direction-signal");p.setTextColor(Color.WHITE);p.setTextSize(16);p.setPadding(dp(a,10),dp(a,8),dp(a,10),dp(a,8));p.setIncludeFontPadding(false);GradientDrawable bg=new GradientDrawable();bg.setColor(0xe616202c);bg.setCornerRadius(dp(a,10));p.setBackground(bg);root.addView(p,new FrameLayout.LayoutParams(-2,-2));view=new WeakReference<>(p);}p.setText(text);p.setVisibility(GuidanceSwitch.search(root)?View.GONE:View.VISIBLE);if(p.getVisibility()==View.VISIBLE){p.measure(View.MeasureSpec.makeMeasureSpec(root.getWidth()/2,View.MeasureSpec.AT_MOST),View.MeasureSpec.makeMeasureSpec(root.getHeight()/2,View.MeasureSpec.AT_MOST));GuidancePlacement.place(root,p,true);p.bringToFront();}}
  static void refresh(){
   try{update();}catch(Exception e){android.util.Log.w("KisaSignalPanel","update failed",e);}

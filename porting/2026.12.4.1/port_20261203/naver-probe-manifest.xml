@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.kisa.naverportprobe" android:versionCode="1" android:versionName="1">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <application android:label="Naver navigation port probe" android:allowBackup="false"/>
+    <instrumentation android:name=".NaverPortProbe" android:targetPackage="com.nhn.android.nmap"/>
+    <instrumentation android:name="com.kisa.tmaprouteprobe.KisaNaverSafetyLayoutRunner" android:targetPackage="com.nhn.android.nmap"/>
+</manifest>
