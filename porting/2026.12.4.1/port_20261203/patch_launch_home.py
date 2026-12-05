@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+from home_menu_policy import TMAP_LAYOUT_PATCHES
 
 stage = Path(__file__).resolve().parent
 method = re.compile(r"(?ms)^\.method ([^\n]+)\n.*?^\.end method")
@@ -76,35 +77,13 @@ for component in ("banner/HomeShortFormBannerComposeView", "carousel/ShortFormCa
                   "chipgrid/ShortFormChipGridComposeView"):
     edit("tmap", f"classes32.dex/com/tmapmobility/tmap/feature/shortform/home/{component}.smali", hide_view, preview=True)
 
-edit("tmap", "classes7.dex/com/tmapmobility/main/bottom/navigation/ui/view/ExtendedBottomNavigation.smali",
-     lambda text: change_method(text, "setItems(", lambda m: replace(m,
-        "    invoke-interface {v5, v6}, Landroid/view/MenuItem;->setVisible(Z)Landroid/view/MenuItem;",
-        """    instance-of v7, v3, Lcom/tmapmobility/main/bottom/navigation/data/model/i;
-    if-eqz v7, :kisa_keep_item
-    const/4 v6, 0x0
-    :kisa_keep_item
-    invoke-interface {v5, v6}, Landroid/view/MenuItem;->setVisible(Z)Landroid/view/MenuItem;""")), preview=True)
-
 edit("tmap", "classes2.dex/com/skt/tmap/mvp/fragment/HomeMainFragment$observeAdNoticeLabel$1.smali",
      lambda text: replace(text,
         "    :goto_20\n    invoke-virtual {p0, p1}, Landroid/view/View;->setVisibility(I)V",
         "    :goto_20\n    const/16 p1, 0x8\n    invoke-virtual {p0, p1}, Landroid/view/View;->setVisibility(I)V"))
 
-def remove_home_feed(text):
-    text = replace(text, "    if-nez v1, :cond_1e2", "    goto :cond_1e2")
-    sheet = "    iget-object v1, v1, Lcom/skt/skaf/l001mtm091/databinding/z1;->k0:Landroidx/constraintlayout/widget/ConstraintLayout;"
-    behavior = "    invoke-static {v1}, Lcom/skt/tmap/view/TmapBottomSheetBehavior;->z(Landroid/view/View;)Lcom/skt/tmap/view/TmapBottomSheetBehavior;"
-    anchor = sheet+"\n\n    .line 488\n    .line 489\n"+behavior
-    return replace(text, anchor, sheet+"""
-
-    const/16 v10, 0x8
-    invoke-virtual {v1, v10}, Landroid/view/View;->setVisibility(I)V
-
-    .line 488
-    .line 489
-"""+behavior)
-
-edit("tmap", "classes2.dex/com/skt/tmap/mvp/fragment/b2.smali", remove_home_feed)
+for relative, transform in TMAP_LAYOUT_PATCHES.items():
+    edit("tmap", relative, transform, preview=True)
 
 n1 = "classes.dex/com/naver/map/feature/app/"
 edit("naver-map", n1+"util/SplashManager.smali", lambda text: replace(text,

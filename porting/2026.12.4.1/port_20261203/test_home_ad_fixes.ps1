@@ -26,24 +26,25 @@ try {
     & $adb shell am start -W -n com.skt.tmap.ku/com.skt.tmap.activity.TmapIntroActivity
     Start-Sleep -Seconds 2
     $screenNodes = @(Read-Screen)
-    if (-not ($screenNodes | Where-Object { $_.'resource-id' -match 'main_bottom_navigation_first' })) {
-        throw 'Tmap main navigation was not visible'
+    foreach ($position in 'first','second','third','fourth','fifth') {
+        if (-not ($screenNodes | Where-Object { $_.'resource-id' -match "/main_bottom_navigation_${position}$" })) {
+            throw "Tmap bottom navigation item was not visible: $position"
+        }
+    }
+    & $adb shell input swipe 528 2040 528 660 420
+    $screenNodes = @(Read-Screen)
+    if (-not ($screenNodes | Where-Object { $_.'resource-id' -match '/main_vertical_service_name$' -and $_.text })) {
+        throw 'Tmap native service menu was not visible'
     }
     $removed = @($screenNodes | Where-Object {
-        $_.'resource-id' -match 'main_bottom_navigation_third|shortform_home|ad_notice_label|home_tmap_video_ad_view|main_recycler_view' -or
-        $_.text -match '^픽$|^광고$|더 많은 영상 보러가기|겨울밤.*빛.*구경|요즘.*충북'
+        $_.'resource-id' -match 'shortform_home|ad_notice_label|home_tmap_video_ad_view|main_vertical_video_ad' -or
+        $_.text -match '^광고$|더 많은 영상 보러가기|겨울밤.*빛.*구경|요즘.*충북'
     })
     "Tmap removed elements still visible: $($removed.Count)"
     if ($removed.Count) {
         $removed | Select-Object -ExpandProperty 'resource-id' -Unique
         throw 'Tmap home still displays elements requested for removal'
     }
-    & $adb shell input swipe 528 2040 528 660 420
-    $screenNodes = @(Read-Screen)
-    if ($screenNodes | Where-Object { $_.'resource-id' -match '/main_recycler_view$' }) {
-        throw 'Tmap home still expands into the feed'
-    }
-    "Tmap swipe did not reopen the feed."
 
     if ($TmapOnly) { return }
     & $adb shell am force-stop com.nhn.android.nmap

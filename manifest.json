@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.4.4-arm64",
+  "build": "2026.12.4.5-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 86007945,
-        "sha256": "269d01b6f73fb484711282f23f0d2257540adbdcba2abc93beae21f69d9a9ade"
+        "bytes": 85958793,
+        "sha256": "d3abdab41e17a6249bfbc5b486eb488ef9ea49fc37098f75657281288eeea69e"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74749893,
-        "sha256": "fb6174f24595770c4c5c98753b99e6b5475f44c56ad3cdddf0925314a27a70dc",
+        "bytes": 74687604,
+        "sha256": "b9ebd9330c45b583da0cf181e190242860a58b15e293f849091c1251e2ae4a46",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74749893,
-            "sha256": "fb6174f24595770c4c5c98753b99e6b5475f44c56ad3cdddf0925314a27a70dc"
+            "bytes": 74687604,
+            "sha256": "b9ebd9330c45b583da0cf181e190242860a58b15e293f849091c1251e2ae4a46"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120404,
-      "modified_version": "2026.12.4.4",
+      "update_build": 2026120405,
+      "modified_version": "2026.12.4.5",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "네이버지도 전환 버튼 위치를 유지하고 수직 진행바 영역을 추천·검색 버튼 위까지 아래로 확장."
+      "release_notes": "홈 서비스 메뉴와 하단 픽 탭 복원. 홈 광고 숨김. 수직 진행바 높이 제한 완화."
     },
     {
       "id": "naver-map",
