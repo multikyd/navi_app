@@ -154,12 +154,16 @@ public final class NaviUpdater {
     });
   }
   private static void show(){
-    Activity a=activity.get();if(a==null||a.isFinishing()||prompting||pending==null||busy)return;
+    Activity a=activity.get();JSONObject plan=pending;
+    if(a==null||a.isFinishing()||prompting||plan==null||busy)return;
     if(SystemClock.elapsedRealtime()-speedAt<5000&&speedKph>1){main.postDelayed(()->show(),30000);return;}
     prompting=true;
     try{
+      String size=UpdateRules.downloadSize(plan);
+      String appName=source.equals("naver-map")?"네이버지도":"티맵";
       new AlertDialog.Builder(a).setTitle("수정본 다운로드")
-        .setMessage((source.equals("naver-map")?"네이버지도":"티맵")+" "+pending.optString("version")+"\n다운로드 폴더에 APK를 저장합니다. 내 파일에서 직접 설치하세요.\n"+pending.optString("notes",""))
+        .setMessage(appName+" "+plan.optString("version")+(size.isEmpty()?"":"\n다운로드 용량 "+size)
+          +"\n다운로드 폴더에 APK를 저장합니다. 내 파일에서 직접 설치하세요.\n"+plan.optString("notes",""))
         .setPositiveButton("다운로드",(d,w)->{prompting=false;Toast.makeText(a,"업데이트 다운로드 중",Toast.LENGTH_LONG).show();worker.execute(()->download(true));})
         .setNegativeButton("나중에",(d,w)->{prompting=false;pending=null;})
         .setOnCancelListener(d->{prompting=false;}).show();

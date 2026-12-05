@@ -24,4 +24,11 @@ public final class UpdateRules {
  }
  public static long resumeOffset(int status,String range,long offset,long expected){if(offset<0||offset>expected)throw new IllegalArgumentException("invalid partial size");if(status==200)return 0;if(offset>0&&status==206&&range!=null&&range.startsWith("bytes "+offset+"-")&&range.endsWith("/"+expected))return offset;if(offset==expected&&status==416)return offset;throw new IllegalArgumentException("invalid resume response: HTTP "+status);}
  public static boolean sameHash(String a,String b){return a!=null&&b!=null&&a.toLowerCase(Locale.ROOT).equals(b.toLowerCase(Locale.ROOT));}
+ public static String downloadSize(JSONObject plan){
+  JSONObject archive=plan.optJSONObject("archive");
+  long bytes=archive==null?plan.optLong("size",0):archive.optLong("bytes",0);
+  if(bytes<=0)return "";
+  if(bytes<1_000_000)return String.format(Locale.KOREA,"%.1f KB",bytes/1_000.0);
+  return String.format(Locale.KOREA,"%.1f MB",bytes/1_000_000.0);
+ }
 }
