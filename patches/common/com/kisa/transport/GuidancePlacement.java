@@ -6,7 +6,7 @@ public final class GuidancePlacement {
  static final int SWITCH_MIN_TOP_DP=180;
  static final double SWITCH_TOP_FRACTION=.38;
  private static final Map<View,Float> speedTranslations=new WeakHashMap<>();
- private static final Map<View,Integer> progressPadding=new WeakHashMap<>();
+ private static final Map<View,Rect> progressPadding=new WeakHashMap<>();
  static int dp(View v,int n){return (int)(v.getResources().getDisplayMetrics().density*n+.5f);}
  public static int id(View root,String name){for(String pkg:new String[]{root.getContext().getPackageName(),"com.naver.map","com.skt.tmap.ku"}){int found=root.getResources().getIdentifier(name,"id",pkg);if(found!=0)return found;}return 0;}
  public static Rect nativeSignal(View root){int[] origin=new int[2];root.getLocationOnScreen(origin);for(String name:new String[]{"signal_container","traffic_signal_view","v_traffic_light","v_traffic_signal","v_signal_info"}){int id=id(root,name);View v=id==0?null:root.findViewById(id);if(v!=null&&v.isShown()&&v.getWidth()>0&&v.getHeight()>0&&v.getHeight()<root.getHeight()/3){int[] at=new int[2];v.getLocationOnScreen(at);return new Rect(at[0]-origin[0],at[1]-origin[1],at[0]-origin[0]+v.getWidth(),at[1]-origin[1]+v.getHeight());}}return ComposeRegions.signal(root);}
@@ -81,8 +81,26 @@ public final class GuidancePlacement {
  static void resetTmapProgress(View root){
   if(root==null||!isTmap(root))return;
   View progress=root.findViewById(id(root,"progress_main"));
-  Integer original=progressPadding.remove(progress);
-  if(original!=null)progress.setPadding(progress.getPaddingLeft(),original,progress.getPaddingRight(),progress.getPaddingBottom());
+  Rect original=progressPadding.remove(progress);
+  if(original!=null)progress.setPadding(original.left,original.top,original.right,original.bottom);
+ }
+ static int tmapProgressBottomPadding(FrameLayout root,View track,int hostBottom,int nativePadding,int trackTop){
+  Rect trackBounds=bounds(root,track);
+  View marker=root.findViewById(id(root,"driving_icon"));
+  int markerHalfWidth=marker==null?dp(root,15):Math.max(dp(root,15),(marker.getWidth()+1)/2);
+  int markerHalfHeight=marker==null?dp(root,15):Math.max(dp(root,15),(marker.getHeight()+1)/2);
+  int left=Math.min(trackBounds.left,trackBounds.centerX()-markerHalfWidth);
+  int right=Math.max(trackBounds.right,trackBounds.centerX()+markerHalfWidth);
+  int buttonTop=Integer.MAX_VALUE;
+  for(String name:new String[]{"btn_car_home","btn_driving_where_to_go","search_button"}){
+   View button=root.findViewById(id(root,name));
+   if(button==null||!button.isShown()||button.getWidth()==0||button.getHeight()==0)continue;
+   Rect area=bounds(root,button);
+   if(area.left<right&&area.right>left&&area.bottom>trackTop)buttonTop=Math.min(buttonTop,area.top);
+  }
+  if(buttonTop==Integer.MAX_VALUE)return nativePadding;
+  int end=Math.min(hostBottom,buttonTop-markerHalfHeight-dp(root,6));
+  return end>trackTop?hostBottom-end:nativePadding;
  }
  static boolean aboveTmapProgress(FrameLayout root,View extra,List<Rect> occupied,int[] origin,int gap,int width,int height){
   if(!isTmap(root))return false;
@@ -96,17 +114,19 @@ public final class GuidancePlacement {
   int center=at[0]-origin[0]+track.getWidth()/2;
   if(center<root.getWidth()/2)return false;
   int x=Math.min(root.getWidth()-width,center-width/2);
-  int nativePadding=progressPadding.getOrDefault(progress,progress.getPaddingTop());
   Rect progressBounds=bounds(root,progress);
   int top=Math.max(dp(root,SWITCH_MIN_TOP_DP),(int)(root.getHeight()*SWITCH_TOP_FRACTION));
   int last=progressBounds.bottom-dp(root,80)-height-gap;
   for(int y=top;y<=last;y+=dp(root,8)){
    Rect candidate=new Rect(x,y,x+width,y+height);
    if(free(candidate,occupied,root.getWidth(),root.getHeight(),0)){
-    int padding=Math.max(nativePadding,y+height+gap-progressBounds.top);
-    progressPadding.put(progress,nativePadding);
-    if(progress.getPaddingTop()!=padding)
-     progress.setPadding(progress.getPaddingLeft(),padding,progress.getPaddingRight(),progress.getPaddingBottom());
+    Rect original=progressPadding.computeIfAbsent(progress,v->new Rect(
+      v.getPaddingLeft(),v.getPaddingTop(),v.getPaddingRight(),v.getPaddingBottom()));
+    int trackTop=Math.max(progressBounds.top+original.top,y+height+gap);
+    int paddingTop=trackTop-progressBounds.top;
+    int paddingBottom=tmapProgressBottomPadding(root,track,progressBounds.bottom,original.bottom,trackTop);
+    if(progress.getPaddingTop()!=paddingTop||progress.getPaddingBottom()!=paddingBottom)
+     progress.setPadding(original.left,paddingTop,original.right,paddingBottom);
     position(extra,x,y);
     return true;
    }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.4.2-arm64",
+  "build": "2026.12.4.3-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 86003849,
-        "sha256": "dbdea7b33d0dd09a6e7e14b766fd819c80db194d52b4b1b561f86667b936a483"
+        "bytes": 86007945,
+        "sha256": "91ca8e8167c3474f9368634520e60e2c2a997df488ab6370a41bb812575a335f"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74748460,
-        "sha256": "1d8d9fe90426ca1d08a5b1c3d009d46d74e1a9d7608314cd1fb5e305e2307c38",
+        "bytes": 74749155,
+        "sha256": "78d5090ef106b67dd251e2fbe1db5a60155ce018eeb5bcfb512ffaf1d5307def",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74748460,
-            "sha256": "1d8d9fe90426ca1d08a5b1c3d009d46d74e1a9d7608314cd1fb5e305e2307c38"
+            "bytes": 74749155,
+            "sha256": "78d5090ef106b67dd251e2fbe1db5a60155ce018eeb5bcfb512ffaf1d5307def"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120402,
-      "modified_version": "2026.12.4.2",
+      "update_build": 2026120403,
+      "modified_version": "2026.12.4.3",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "티맵 신호등 바로 아래에 보조패널 배치. 오른쪽 앱 전환 버튼과 진행바 높이 조정."
+      "release_notes": "네이버지도 전환 버튼 위치를 유지하고 수직 진행바를 추천·검색 버튼 위까지 아래로 확장."
     },
     {
       "id": "naver-map",
