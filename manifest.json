@@ -67,5 +67,5 @@
       "release_notes": "티맵 11.9.1.4179, 네이버지도 6.13.1.2 기반으로 갱신"
     }
   ],
-  "auto_download_wifi": true
+  "auto_download_wifi": false
 }
