@@ -17,8 +17,8 @@ override = {
     "CompanionMode.java": [
         ('Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");\n  Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession");',
          'Object session=NaverBridge.currentSession();'),
-        ('Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession"),audio=TmapBumpMerge.call(session,"b");if(audio!=null)TmapBumpMerge.call(audio,"f",muted);',
-         'Object session=NaverBridge.currentSession();if(session==null)return;Object audio=TmapBumpMerge.call(session,"b");if(audio!=null)TmapBumpMerge.call(audio,"j",muted);'),
+        ('Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");\n   Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession");\n   if(session==null)return;\n   Object audio=TmapBumpMerge.call(session,"b");\n   if(audio!=null)TmapBumpMerge.call(audio,"f",muted);',
+         'Object session=NaverBridge.currentSession();if(session==null)return;Object context=TmapBumpMerge.call(session,"getSessionContext");if(context==null)return;Object audio=TmapBumpMerge.call(context,"b");if(audio!=null)TmapBumpMerge.call(audio,"j",muted);'),
     ],
     "TmapBumpMerge.java": [('call(context,"n")','call(context,"c")'),('call(context,"x")','call(context,"B")')],
 }

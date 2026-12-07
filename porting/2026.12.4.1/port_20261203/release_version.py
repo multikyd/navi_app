@@ -1,7 +1,7 @@
 import re
 
-VERSION = "2026.12.4.1"
-BUILD = 2026120401
+VERSION = "2026.12.7.1"
+BUILD = 2026120701
 
 def updater_source(path, output):
     source = path.read_text(encoding="utf8")

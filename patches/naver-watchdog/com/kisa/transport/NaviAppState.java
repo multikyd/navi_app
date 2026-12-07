@@ -15,6 +15,7 @@ public final class NaviAppState {
   private static final String INSTANCE=UUID.randomUUID().toString();
   private static final AtomicLong sequence=new AtomicLong();
   private static volatile boolean foreground;
+  public static boolean isForeground() { return foreground; }
   private static volatile long foregroundSince, lastGuidance;
   private static String source="tmap";
   private static boolean initialized;

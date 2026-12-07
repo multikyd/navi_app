@@ -55,8 +55,8 @@ public final class NaverBridge {
         if(!cfg.exists()) Files.write(cfg.toPath(),"{\"version\":1,\"show_panel\":true,\"targets\":[]}".getBytes(StandardCharsets.UTF_8));
       }
       app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
-        public void onActivityResumed(Activity a){CompanionMode.intent(a);activity=new WeakReference<>(a);refreshNativePanel();RecordingWatchdog.resumed(a);DestinationSuggestions.refresh(a);}
-        public void onActivityPaused(Activity a){RecordingWatchdog.paused(a);if(activity.get()==a){activity.clear();SignalLayoutGap.reserveBelow(0);TextView p=panel.get();if(p!=null)p.setVisibility(View.GONE);}}
+        public void onActivityResumed(Activity a){CompanionMode.intent(a);CompanionMode.refreshAudio();activity=new WeakReference<>(a);refreshNativePanel();RecordingWatchdog.resumed(a);DestinationSuggestions.refresh(a);}
+        public void onActivityPaused(Activity a){CompanionMode.refreshAudio();RecordingWatchdog.paused(a);if(activity.get()==a){activity.clear();SignalLayoutGap.reserveBelow(0);TextView p=panel.get();if(p!=null)p.setVisibility(View.GONE);}}
         public void onActivityCreated(Activity a,Bundle b){CompanionMode.intent(a);}
         public void onActivityStarted(Activity a){}
         public void onActivityStopped(Activity a){}
@@ -72,7 +72,7 @@ public final class NaverBridge {
   public static void onSession(Object value) {
     try {boolean changed=session!=value;if(changed){sentRoute=null;}session=value;
       CompanionMode.guidance(value);
-      if(changed)main.post(()->DestinationSuggestions.refresh(activity.get()));
+      if(changed)main.post(()->{CompanionMode.refreshAudio();DestinationSuggestions.refresh(activity.get());});
       Object point=call(value,"getGuidePoint");if(changed||point!=lastPoint){lastPoint=point;pointAt=point==null?0:SystemClock.elapsedRealtime();}
     }catch(Throwable error){error(error);}
   }

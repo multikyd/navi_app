@@ -15,6 +15,7 @@ public final class NaviAppState {
   private static final String INSTANCE=UUID.randomUUID().toString();
   private static final AtomicLong sequence=new AtomicLong();
   private static volatile boolean foreground;
+  public static boolean isForeground() { return foreground; }
   private static volatile long foregroundSince, lastGuidance;
   private static String source="tmap";
   private static boolean initialized;
@@ -27,7 +28,15 @@ public final class NaviAppState {
       source=appSource;initialized=true;NaviUpdater.init(c,appSource);SignalDiagnostics.init(c,appSource);GuidanceSwitch.init((Application)c);CompanionHealth.init((Application)c);
       ((Application)c).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
         public void onActivityResumed(Activity a){if(!foreground)foregroundSince=SystemClock.elapsedRealtime();foreground=true;NaviUpdater.onResume(a);GuidanceSwitch.resumed(a);SignalPanel.resumed(a);TransientNotice.resumed(a);}
-        public void onActivityPaused(Activity a){foreground=false;NaviUpdater.onPause(a);GuidanceSwitch.paused(a);SignalPanel.paused(a);TransientNotice.paused(a);}
+        public void onActivityPaused(Activity a){foreground=false;
+          try {
+            Class<?> type=a.getClassLoader().loadClass("com.skt.tmap.route.RGAudioHelper");
+            Field singleton=type.getDeclaredField("mAudioHelper");
+            singleton.setAccessible(true);
+            Object audio=singleton.get(null);
+            if(audio!=null)type.getMethod("stop").invoke(audio);
+          } catch(ReflectiveOperationException e) { android.util.Log.w("KisaNaviAudio","Tmap audio stop failed",e); }
+          NaviUpdater.onPause(a);GuidanceSwitch.paused(a);SignalPanel.paused(a);TransientNotice.paused(a);}
         public void onActivityCreated(Activity a,Bundle b){}
         public void onActivityStarted(Activity a){}
         public void onActivityStopped(Activity a){}

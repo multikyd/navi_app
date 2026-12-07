@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.4.6-arm64",
+  "build": "2026.12.7.1-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -10,27 +10,27 @@
       "apk": {
         "filename": "tmap-c4-arm64.apk",
         "bytes": 85958793,
-        "sha256": "f63d811a572682ea09cac60b67d994f688e1476b474ca857cf3c869f769d6264"
+        "sha256": "1755a872f816e97689188149c70f1af170b13d3b757b416ef3abd9e5e4c94621"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74687632,
-        "sha256": "8f27c5537c53c1acd7045c935d987fd77a40990758615c38527181fe0f306cd7",
+        "bytes": 74510841,
+        "sha256": "afcc1851649e7faf6a194814e3c9ea6b6a7645d88c2da60f71d3dee1afbe09a0",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74687632,
-            "sha256": "8f27c5537c53c1acd7045c935d987fd77a40990758615c38527181fe0f306cd7"
+            "bytes": 74510841,
+            "sha256": "afcc1851649e7faf6a194814e3c9ea6b6a7645d88c2da60f71d3dee1afbe09a0"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120406,
-      "modified_version": "2026.12.4.6",
+      "update_build": 2026120701,
+      "modified_version": "2026.12.7.1",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.7 MB\n업데이트 확인 창에 다운로드 용량 표시."
+      "release_notes": "이번 다운로드 용량 74.5 MB\n화면에 보이는 내비 앱만 음성 안내. 앱 전환 시 이전 안내 중단."
     },
     {
       "id": "naver-map",
@@ -39,32 +39,32 @@
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
         "bytes": 206348217,
-        "sha256": "9632c8f4de2db143bc0694837c11b2f2d0726d7256559952dbf004ad7370b6be"
+        "sha256": "079c188c1b9a660dff18da587960b3830b947972fa98914a9d27c7933a5c5d60"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 137030662,
-        "sha256": "799137891561b6dd0b1e8ce4a91078ee83a29c38738f3baa29463c61eedfb6ea",
+        "bytes": 135442328,
+        "sha256": "bc71ace1ba8c7158939c683eb926b0cf0fdcb32aa103c1ed4f48f888bc4da150",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "c8215cbaf6fa3a326d74a691deb368728226efd6cfdb9ac6fd43bb95741455c2"
+            "sha256": "8966309f72143f6e4331be0c38d4a9fba4b83d864d37b1872f9f29c0b48e6b12"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 53144582,
-            "sha256": "daabee3a202c2b29a8d5b03042a12a8eaa21f5fb4eebf4f015946b7f5905d18c"
+            "bytes": 51556248,
+            "sha256": "80b3b352379427c4394ec74a88e9f9b356ac31cad0c4e3d521840b588f7ff91b"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026120406,
-      "modified_version": "2026.12.4.6",
+      "update_build": 2026120701,
+      "modified_version": "2026.12.7.1",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 137.0 MB\n업데이트 확인 창에 다운로드 용량 표시."
+      "release_notes": "이번 다운로드 용량 135.4 MB\n화면에 보이는 내비 앱만 음성 안내. 앱 전환 시 이전 안내 중단."
     }
   ],
   "auto_download_wifi": false

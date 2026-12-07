@@ -21,7 +21,18 @@ public final class CompanionMode {
       &&nativeRoute==TmapBumpMerge.call(session,"getRoute")?active:null;
  }catch(Exception e){return null;}}
  public static synchronized boolean setGuidanceOwner(String owner){if(switchToken().isEmpty()||!("tmap".equals(owner)||"naver".equals(owner)))return false;quiet="tmap".equals(owner);returned=true;epoch++;save();setAudioQuiet(quiet);refreshOverlay();return true;}
- static void setAudioQuiet(boolean muted){try{Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession"),audio=TmapBumpMerge.call(session,"b");if(audio!=null)TmapBumpMerge.call(audio,"f",muted);}catch(Exception e){Log.w("KisaNaviSwitch","audio mode update failed",e);}}
+ static void refreshAudio() { setAudioQuiet(quiet); }
+ static void setAudioQuiet(boolean requestedMute){
+  if(Looper.myLooper()!=Looper.getMainLooper()){MAIN.post(CompanionMode::refreshAudio);return;}
+  boolean muted=requestedMute||!com.kisa.transport.NaviAppState.isForeground();
+  try{
+   Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");
+   Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession");
+   if(session==null)return;
+   Object audio=TmapBumpMerge.call(session,"b");
+   if(audio!=null)TmapBumpMerge.call(audio,"f",muted);
+  }catch(Exception e){Log.w("KisaNaviSwitch","audio mode update failed",e);}
+ }
  static void save(){if(app!=null)app.getSharedPreferences("kisa_companion",0).edit().putBoolean("quiet",quiet).putString("launch",launch).putString("token",token).apply();}
  public static synchronized void intent(Activity a){handle(a.getIntent());}
  public static synchronized void handle(Intent intent){try{
