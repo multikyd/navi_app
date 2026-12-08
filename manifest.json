@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.7.1-arm64",
+  "build": "2026.12.8.1-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 85958793,
-        "sha256": "1755a872f816e97689188149c70f1af170b13d3b757b416ef3abd9e5e4c94621"
+        "bytes": 85717205,
+        "sha256": "21dada82e8b777717716e939b981639b6e8610835c1144ecedda34a485b61ff6"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74510841,
-        "sha256": "afcc1851649e7faf6a194814e3c9ea6b6a7645d88c2da60f71d3dee1afbe09a0",
+        "bytes": 74417284,
+        "sha256": "aaf43d0ecad9bba87a57c3def837976ada6f9d84d25c5b7bbe918e3970216d30",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74510841,
-            "sha256": "afcc1851649e7faf6a194814e3c9ea6b6a7645d88c2da60f71d3dee1afbe09a0"
+            "bytes": 74417284,
+            "sha256": "aaf43d0ecad9bba87a57c3def837976ada6f9d84d25c5b7bbe918e3970216d30"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120701,
-      "modified_version": "2026.12.7.1",
+      "update_build": 2026120801,
+      "modified_version": "2026.12.8.1",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.5 MB\n화면에 보이는 내비 앱만 음성 안내. 앱 전환 시 이전 안내 중단."
+      "release_notes": "이번 다운로드 용량 74.4 MB\n티맵 직진·좌회전 보조 신호를 방향별로 병합 표시. 만료 데이터 제거."
     },
     {
       "id": "naver-map",
@@ -38,33 +38,33 @@
       "package": "package: name='com.nhn.android.nmap' versionCode='61301001' versionName='6.13.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
-        "bytes": 206348217,
-        "sha256": "079c188c1b9a660dff18da587960b3830b947972fa98914a9d27c7933a5c5d60"
+        "bytes": 206225337,
+        "sha256": "54abde9cd1bdd952ee8e7c3d05f524398727a376894d0c26e367e7280414af0b"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 135442328,
-        "sha256": "bc71ace1ba8c7158939c683eb926b0cf0fdcb32aa103c1ed4f48f888bc4da150",
+        "bytes": 135401154,
+        "sha256": "713c138380625380186dfcce887306eb1ad46104fe39b14c095d49034a93439c",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "8966309f72143f6e4331be0c38d4a9fba4b83d864d37b1872f9f29c0b48e6b12"
+            "sha256": "dbee33aeb9076cc1ec5a62d331cf5cccbf9a137a8e6b7102085e98aac0ae00ad"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 51556248,
-            "sha256": "80b3b352379427c4394ec74a88e9f9b356ac31cad0c4e3d521840b588f7ff91b"
+            "bytes": 51515074,
+            "sha256": "f7ffd219b3247aeacbd8ebf4a3baf25f09eeb8e97b57edbfd5ca00d7c953123c"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026120701,
-      "modified_version": "2026.12.7.1",
+      "update_build": 2026120801,
+      "modified_version": "2026.12.8.1",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 135.4 MB\n화면에 보이는 내비 앱만 음성 안내. 앱 전환 시 이전 안내 중단."
+      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 직진·좌회전 보조 신호를 방향별로 병합 표시. 만료 데이터 제거."
     }
   ],
   "auto_download_wifi": false
