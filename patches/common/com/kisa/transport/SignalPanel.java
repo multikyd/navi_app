@@ -72,11 +72,27 @@ public final class SignalPanel {
   }catch(JSONException ignored){}
  }
  static CharSequence renderLatest(long now){
-  Sample sample=detailed;
-  CharSequence text=sample==null?"":render(sample.data,now-sample.received);
-  if(text.length()!=0)return text;
-  sample=basic;
-  return sample==null?"":render(sample.data,now-sample.received);
+  Sample detail=detailed,legacy=basic;
+  boolean freshDetail=detail!=null&&now-detail.received<=4000&&detail.data.optInt("distance",-1)>=0;
+  if(!freshDetail)return legacy==null?"":render(legacy.data,now-legacy.received);
+  try{
+   JSONObject merged=new JSONObject(detail.data.toString());
+   boolean sameSignal=legacy!=null&&now-legacy.received<=4000
+     &&Math.abs(detail.received-legacy.received)<=1000
+     &&legacy.data.optInt("distance",-1)>=0
+     &&Math.abs(detail.data.optInt("distance")-legacy.data.optInt("distance"))<=20;
+   for(String direction:new String[]{"straight","left","right","uturn"}){
+    String state=detail.data.optString(direction),key=direction+"_remain_time";
+    boolean provided=state.equals("RED_LIGHT_ON")||state.equals("GREEN_LIGHT_ON")||state.equals("YELLOW_LIGHT_ON");
+    Sample source=provided?detail:sameSignal?legacy:null;
+    if(source==null)continue;
+    int seconds=source.data.optInt(key);
+    int remaining=seconds-(int)(Math.max(0,now-source.received)/1000);
+    if(seconds>0&&remaining<=0){merged.remove(direction);merged.remove(key);continue;}
+    merged.put(direction,source.data.optString(direction)).put(key,Math.max(0,remaining));
+   }
+   return render(merged,0);
+  }catch(JSONException ignored){return render(detail.data,now-detail.received);}
  }
  public static void resumed(Activity a){if(!a.getPackageName().equals("com.skt.tmap.ku"))return;activity=new WeakReference<>(a);if(a.getClass().getName().equals("com.skt.tmap.activity.TmapNaviActivity")){View root=a.findViewById(android.R.id.content);if(root!=null&&root.getTag(0x7f0a1274)==null){root.setTag(0x7f0a1274,Boolean.TRUE);root.getViewTreeObserver().addOnPreDrawListener(()->{stockCountdown(a);return true;});}}if(!started){started=true;MAIN.post(TICK);}}
  static final java.util.Map<TextView,Integer> hiddenCountdown=new java.util.WeakHashMap<>();
