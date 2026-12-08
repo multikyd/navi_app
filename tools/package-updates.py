@@ -10,6 +10,7 @@ from pathlib import Path
 import shutil
 import tempfile
 import zipfile
+from apk_runtime import verify_runtime_services
 
 REPO = Path(__file__).resolve().parents[1]
 CERT = '0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b'
@@ -55,6 +56,7 @@ def main():
         if build < previous or (build == previous and rows[app]['apk']['sha256'] != report['sha256']):
             raise ValueError('Increase the compiled update build before changing an APK')
         with zipfile.ZipFile(apk) as archive:
+            verify_runtime_services(archive)
             abis = {name.split('/')[1] for name in archive.namelist() if name.startswith('lib/') and name.endswith('.so')}
             if abis != {'arm64-v8a'}:
                 raise ValueError('Only ARM64 APKs are accepted')

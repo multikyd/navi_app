@@ -4,8 +4,8 @@
 
 | 앱 | 버전 | ARM64 APK | 저장소 압축 파일 |
 |---|---|---:|---:|
-85.7MB ZIP 74.4MB · 1개 |
-206.2MB ZIP 135.4MB · 2개로 분할 |
+| 티맵 | 11.9.1.4179 | 86.0MB | ZIP 74.5MB · 1개 |
+| 네이버지도 | 6.13.1.2 | 206.3MB | ZIP 135.4MB · 2개 |
 
 MB는 1,000,000바이트 기준입니다. GitHub 일반 Git 파일 제한은 100MiB(104,857,600바이트)이므로 티맵 ZIP은 하나로, 네이버 ZIP은 80MiB 단위의 두 파일로 보관합니다.
 
@@ -300,3 +300,7 @@ TBT는 선택한 앱의 실제 안내 경로를 따릅니다. 앱이 바뀌면 �
 
 - [GitHub 일반 파일 제한](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github)
 - [GitHub Releases 파일 제한](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+
+## 2026.12.8.2 실행 오류 수정
+
+티맵 APK에서 빠진 런타임 메타데이터를 복원했습니다. 신호 방향별 보조패널은 2026.12.8.1 코드를 사용합니다. 배포 패키징에서 코루틴 MainDispatcherFactory 및 CoroutineExceptionHandler 등록을 검사하며, 누락되면 배포를 중단합니다.

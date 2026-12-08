@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.8.1-arm64",
+  "build": "2026.12.8.2-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 85717205,
-        "sha256": "21dada82e8b777717716e939b981639b6e8610835c1144ecedda34a485b61ff6"
+        "bytes": 85950601,
+        "sha256": "4a6cf81da0d8204d6e7e0c3fabc21717225b07b9e04f634289e619d540bc2715"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74417284,
-        "sha256": "aaf43d0ecad9bba87a57c3def837976ada6f9d84d25c5b7bbe918e3970216d30",
+        "bytes": 74510502,
+        "sha256": "31687570ef98a19648d3cdcabb86199a46c91ee7cd8069863cd7d6be5e9ccfca",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74417284,
-            "sha256": "aaf43d0ecad9bba87a57c3def837976ada6f9d84d25c5b7bbe918e3970216d30"
+            "bytes": 74510502,
+            "sha256": "31687570ef98a19648d3cdcabb86199a46c91ee7cd8069863cd7d6be5e9ccfca"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120801,
-      "modified_version": "2026.12.8.1",
+      "update_build": 2026120802,
+      "modified_version": "2026.12.8.2",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.4 MB\n티맵 직진·좌회전 보조 신호를 방향별로 병합 표시. 만료 데이터 제거."
+      "release_notes": "이번 다운로드 용량 74.5 MB\n티맵 실행 종료를 유발한 런타임 서비스 등록 파일 누락 복구. 방향별 신호시간 보조패널 유지."
     },
     {
       "id": "naver-map",
@@ -38,33 +38,33 @@
       "package": "package: name='com.nhn.android.nmap' versionCode='61301001' versionName='6.13.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
-        "bytes": 206225337,
-        "sha256": "54abde9cd1bdd952ee8e7c3d05f524398727a376894d0c26e367e7280414af0b"
+        "bytes": 206348217,
+        "sha256": "37c1d5175cfefef4ae1d379a7a7bf5ccf457a7a5b560c540b30396521430fc21"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 135401154,
-        "sha256": "713c138380625380186dfcce887306eb1ad46104fe39b14c095d49034a93439c",
+        "bytes": 135442246,
+        "sha256": "17bbcbb436bde5dd3054f7164a3742a44a6bed6729613aa93bda7a2c5f03d6f5",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "dbee33aeb9076cc1ec5a62d331cf5cccbf9a137a8e6b7102085e98aac0ae00ad"
+            "sha256": "c8dd005eed5b42dfaab9fd5baf8578abace7dab1fcdb2e0897bd31642cdd7455"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 51515074,
-            "sha256": "f7ffd219b3247aeacbd8ebf4a3baf25f09eeb8e97b57edbfd5ca00d7c953123c"
+            "bytes": 51556166,
+            "sha256": "e5e1eb5a3ba53e7d21bab13ca1e6a82d2768b7e402b902f7fe8862c8551218ba"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026120801,
-      "modified_version": "2026.12.8.1",
+      "update_build": 2026120802,
+      "modified_version": "2026.12.8.2",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 직진·좌회전 보조 신호를 방향별로 병합 표시. 만료 데이터 제거."
+      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 실행 종료를 유발한 런타임 서비스 등록 파일 누락 복구. 방향별 신호시간 보조패널 유지."
     }
   ],
   "auto_download_wifi": false
