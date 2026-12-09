@@ -9,17 +9,45 @@ public final class SignalPanel {
   Sample(JSONObject data,long received){this.data=data;this.received=received;}
  }
  static JSONObject basicSignal(JSONObject value)throws JSONException{
-  JSONObject out=new JSONObject().put("distance",value.optInt("distance",-1));
+  JSONObject out=new JSONObject(value.toString()).put("distance",value.optInt("distance",-1));
   String[] movements={"straight","left","right","uturn"};
   String[] keys={"green","left","right","uturn"};
   for(int i=0;i<keys.length;i++){
    String key=keys[i];
-   boolean green=value.optBoolean(key+"LightOn");
-   boolean red=i==0&&!green&&value.optBoolean("redLightOn");
+   String nativeKey=key.equals("uturn")?"UTurn":Character.toUpperCase(key.charAt(0))+key.substring(1);
+   boolean green=value.optBoolean(key+"LightOn",value.optBoolean("is"+nativeKey+"LightOn"));
+   boolean red=i==0&&!green&&value.optBoolean("redLightOn",value.optBoolean("isRedLightOn"));
    if(green||red){
     out.put(movements[i],green?"GREEN_LIGHT_ON":"RED_LIGHT_ON");
-    out.put(movements[i]+"_remain_time",value.optInt((red?"red":key)+"LightRemainTime"));
+    String timer=(red?"red":key)+"LightRemainTime";
+    int seconds=value.optInt(timer,key.equals("uturn")?value.optInt("uTurnLightRemainTime",0):0);
+    out.put(movements[i]+"_remain_time",Math.max(0,seconds));
    }
+  }
+  return out;
+ }
+ /** The SDK sends states[]; C4-normalized packets use named directions. */
+ static JSONObject detailSignal(JSONObject value)throws JSONException{
+  JSONObject out=new JSONObject(value.toString());
+  JSONArray states=value.optJSONArray("states");
+  if(states==null)return out;
+  String[] movements={"","straight","left","pedestrian","bicycle","right","bus","uturn"};
+  java.util.Set<String> seen=new java.util.HashSet<>();
+  for(int i=0;i<states.length();i++){
+   JSONObject row=states.optJSONObject(i);
+   if(row==null)continue;
+   int movement=row.optInt("movement",-1),state=row.optInt("lightState",0);
+   if(movement<=0||movement>=movements.length)continue;
+   String direction=movements[movement];
+   String color=state==3?"RED_LIGHT_ON":state==6?"GREEN_LIGHT_ON":state==8?"YELLOW_LIGHT_ON":"UNAVAILABLE";
+   // Conflicting duplicate directions cannot provide a trustworthy countdown.
+   if(!seen.add(direction)){
+    out.put(direction,"UNAVAILABLE").put(direction+"_remain_time",0);
+    continue;
+   }
+   int seconds=row.optInt("remainTime",0);
+   out.put(direction,color).put(direction+"_int",state)
+      .put(direction+"_remain_time",seconds>0&&seconds<=300&&!color.equals("UNAVAILABLE")?seconds:0);
   }
   return out;
  }
@@ -58,7 +86,7 @@ public final class SignalPanel {
   }
   try{
    if(detail!=null){
-    detailed=new Sample(new JSONObject(detail.toString()),now);
+    detailed=new Sample(detailSignal(detail),now);
     if(detail.optInt("distance",-1)<0)basic=null;
    }
    if(legacy!=null)basic=new Sample(basicSignal(legacy),now);

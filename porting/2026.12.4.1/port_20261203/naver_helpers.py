@@ -12,14 +12,6 @@ android = sdk/"platforms/android-36/android.jar"
 source = root/"helpers-src"
 override = {
     "BridgeMath.java": [("speed * 10.0 > limit * 11.0", "speed * 10.0 >= limit * 11.0")],
-    "NaverBridge.java": [('  public static void onSession(Object value) {',
-                          '  static Object currentSession() {return session;}\n  public static void onSession(Object value) {')],
-    "CompanionMode.java": [
-        ('Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");\n  Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession");',
-         'Object session=NaverBridge.currentSession();'),
-        ('Class<?> navi=app.getClassLoader().loadClass("com.naver.maps.navi.NaverNavi");\n   Object control=TmapBumpMerge.call(navi.getField("a").get(null),"j"),session=TmapBumpMerge.call(control,"getCurrentSession");\n   if(session==null)return;\n   Object audio=TmapBumpMerge.call(session,"b");\n   if(audio!=null)TmapBumpMerge.call(audio,"f",muted);',
-         'Object session=NaverBridge.currentSession();if(session==null)return;Object context=TmapBumpMerge.call(session,"getSessionContext");if(context==null)return;Object audio=TmapBumpMerge.call(context,"b");if(audio!=null)TmapBumpMerge.call(audio,"j",muted);'),
-    ],
     "TmapBumpMerge.java": [('call(context,"n")','call(context,"c")'),('call(context,"x")','call(context,"B")')],
 }
 args=[]

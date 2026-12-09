@@ -304,3 +304,11 @@ TBT는 선택한 앱의 실제 안내 경로를 따릅니다. 앱이 바뀌면 �
 ## 2026.12.8.2 실행 오류 수정
 
 티맵 APK에서 빠진 런타임 메타데이터를 복원했습니다. 신호 방향별 보조패널은 2026.12.8.1 코드를 사용합니다. 배포 패키징에서 코루틴 MainDispatcherFactory 및 CoroutineExceptionHandler 등록을 검사하며, 누락되면 배포를 중단합니다.
+
+## 2026.12.9.2 신호 표시·전면 앱 음성 안내
+
+- 티맵 SDK의 ssinf.states[]와 sinf의 isRedLightOn/isGreenLightOn/isLeftLightOn 원본 필드를 방향별 상태·시간으로 해석합니다. 경로가 직진이어도 수신된 좌회전과 직진의 남은 시간을 함께 표시합니다.
+- 티맵 음성 버퍼·문장·재개·효과음의 다섯 진입점과 네이버 음성 요청의 두 진입점에서 실제 전면 앱 상태를 검사합니다. 안내 담당 앱 플래그와 음성 표시 조건을 분리했습니다.
+- 전체 네이티브 재생성은 patch_voice.py와 patch_naver.py에서 같은 조건을 적용합니다. 기존 APK의 음성 클래스만 갱신할 때는 tools/ForegroundAudioDex.java로 음성 훅 DEX를 생성해 해당 클래스만 교체합니다. 이 도구는 smali-dexlib2 3.0.9와 Guava가 필요합니다. 완료 APK에 재적용해도 훅이 중복되지 않는지 검사했습니다.
+- 실제 Android에서 TmapSignalFormatsProbe와 ForegroundAudioProbe로 방향별 시간 및 배경 음성 요청 차단을 검사했습니다. ForegroundSwitchProbe는 두 앱 각각 전면→배경·음소거→전면·해제를 통과했습니다.
+- RoutineSettingsProbe로 현재 자동제안 ON, 집·회사 등록, 출근 시간 예측, OFF의 제안·위치 대기 차단과 원래 설정 복원을 확인했습니다. 실제 교차로 수신 및 주행 중 음성 확인은 별도입니다.

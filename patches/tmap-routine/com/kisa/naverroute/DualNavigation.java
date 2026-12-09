@@ -33,7 +33,7 @@ public final class DualNavigation {
       &&!trip.equals(key(get(manager,"getRouteResult"))))onStarted(manager);
  }
  public static boolean setGuidanceOwner(String next){if(switchToken().isEmpty()||!("tmap".equals(next)||"naver".equals(next)))return false;running="naver".equals(next);backgroundRunning=!running;RouteDiagnostics.event("dual_owner_switched","owner="+next+" native_route_preserved=true");return true;}
- public static boolean mute(){if(running)return true;try{return armedNaver&&armed!=null&&!"SIMULATION_DRIVE".equals(String.valueOf(get(NaverRuntime.manager(),"getDriveMode")));}catch(Exception e){return false;}}
+ public static boolean mute(){return !com.kisa.transport.NaviAppState.isForeground();}
  static boolean matches(Object result)throws Exception{return result!=null&&armed!=null&&key(result).equals(key(armed))&&Arrays.equals((byte[])get(result,"getBinaryData"),(byte[])get(armed,"getBinaryData"));}
  static String name(Object waypoint){try{Object value=get(waypoint,"getName");return value==null?"":value.toString();}catch(Exception e){return "";}}
  public static Intent intent(Object option,boolean autoStart)throws Exception{return intentForOwner(option,autoStart,"naver");}

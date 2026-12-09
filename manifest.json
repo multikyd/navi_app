@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.8.2-arm64",
+  "build": "2026.12.9.2-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 85950601,
-        "sha256": "4a6cf81da0d8204d6e7e0c3fabc21717225b07b9e04f634289e619d540bc2715"
+        "bytes": 85954697,
+        "sha256": "3cea875d43784c4bfb4ca5c6746f448db844d3e395e3af0296aed6a85b5ae9c4"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74510502,
-        "sha256": "31687570ef98a19648d3cdcabb86199a46c91ee7cd8069863cd7d6be5e9ccfca",
+        "bytes": 74509648,
+        "sha256": "2e34c4b572bd3fe68be70c016a607c3afc22648409cd0d9a879c73d6e0c375a2",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74510502,
-            "sha256": "31687570ef98a19648d3cdcabb86199a46c91ee7cd8069863cd7d6be5e9ccfca"
+            "bytes": 74509648,
+            "sha256": "2e34c4b572bd3fe68be70c016a607c3afc22648409cd0d9a879c73d6e0c375a2"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120802,
-      "modified_version": "2026.12.8.2",
+      "update_build": 2026120902,
+      "modified_version": "2026.12.9.2",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.5 MB\n티맵 실행 종료를 유발한 런타임 서비스 등록 파일 누락 복구. 방향별 신호시간 보조패널 유지."
+      "release_notes": "이번 다운로드 용량 74.5 MB\n티맵 직진·좌회전 시간 동시 표시. 두 네비 앱의 실제 음성 재생 단계에서 백그라운드 안내 차단."
     },
     {
       "id": "naver-map",
@@ -38,33 +38,33 @@
       "package": "package: name='com.nhn.android.nmap' versionCode='61301001' versionName='6.13.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
-        "bytes": 206348217,
-        "sha256": "37c1d5175cfefef4ae1d379a7a7bf5ccf457a7a5b560c540b30396521430fc21"
+        "bytes": 206335929,
+        "sha256": "f8c45ec777958ef0e87be1a3b1ccc1b2c8a81e7521db04b25d4695f72e21f6b5"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 135442246,
-        "sha256": "17bbcbb436bde5dd3054f7164a3742a44a6bed6729613aa93bda7a2c5f03d6f5",
+        "bytes": 135425528,
+        "sha256": "0f1d398f3f7726d867b7442b099140dc8d9275534f7bae5e03fc20c512a01228",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "c8dd005eed5b42dfaab9fd5baf8578abace7dab1fcdb2e0897bd31642cdd7455"
+            "sha256": "d3cf0ded7dc946358b6591bac27bd9d7118b5b05248ff2f33baf80829e3a09d0"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 51556166,
-            "sha256": "e5e1eb5a3ba53e7d21bab13ca1e6a82d2768b7e402b902f7fe8862c8551218ba"
+            "bytes": 51539448,
+            "sha256": "877649db03827cace84f06ed5af8a34112d3bbe41bab7f8cd451912fdc8940ff"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026120802,
-      "modified_version": "2026.12.8.2",
+      "update_build": 2026120902,
+      "modified_version": "2026.12.9.2",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 실행 종료를 유발한 런타임 서비스 등록 파일 누락 복구. 방향별 신호시간 보조패널 유지."
+      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 직진·좌회전 시간 동시 표시. 두 네비 앱의 실제 음성 재생 단계에서 백그라운드 안내 차단."
     }
   ],
   "auto_download_wifi": false

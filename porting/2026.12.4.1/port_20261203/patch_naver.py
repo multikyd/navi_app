@@ -35,6 +35,9 @@ def patch(name, selector, edit):
     assert len(methods) == 1, (name, [m[0].splitlines()[0] for m in methods])
     m, = methods
     result = edit(m[0])
+    if name == "AudioControlImpl":
+        result = result.replace(HELPER+"CompanionMode;->background()Z",
+                                HELPER+"CompanionMode;->shouldMuteAudio()Z")
     changes[out] = body[:m.start()] + result + body[m.end():]
     print(name, result.splitlines()[0][:140])
 

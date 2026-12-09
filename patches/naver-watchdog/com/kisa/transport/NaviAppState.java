@@ -15,6 +15,7 @@ public final class NaviAppState {
   private static final String INSTANCE=UUID.randomUUID().toString();
   private static final AtomicLong sequence=new AtomicLong();
   private static volatile boolean foreground;
+  private static Activity resumedActivity;
   public static boolean isForeground() { return foreground; }
   private static volatile long foregroundSince, lastGuidance;
   private static String source="tmap";
@@ -28,8 +29,8 @@ public final class NaviAppState {
       if(Build.VERSION.SDK_INT>=28&&!Application.getProcessName().equals(c.getPackageName()))return;
       source=appSource;initialized=true;NaviUpdater.init(c,appSource);SignalDiagnostics.init(c,appSource);GuidanceSwitch.init((Application)c);CompanionHealth.init((Application)c);
       ((Application)c).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks(){
-        public void onActivityResumed(Activity a){if(!foreground)foregroundSince=SystemClock.elapsedRealtime();foreground=true;NaviUpdater.onResume(a);GuidanceSwitch.resumed(a);SignalPanel.resumed(a);com.kisa.naver.MergedBumpMarkers.resume(a);TransientNotice.resumed(a);}
-        public void onActivityPaused(Activity a){foreground=false;NaviUpdater.onPause(a);GuidanceSwitch.paused(a);SignalPanel.paused(a);com.kisa.naver.MergedBumpMarkers.pause(a);TransientNotice.paused(a);}
+        public void onActivityResumed(Activity a){resumedActivity=a;if(!foreground)foregroundSince=SystemClock.elapsedRealtime();foreground=true;NaviUpdater.onResume(a);GuidanceSwitch.resumed(a);SignalPanel.resumed(a);com.kisa.naver.MergedBumpMarkers.resume(a);TransientNotice.resumed(a);}
+        public void onActivityPaused(Activity a){if(resumedActivity!=a)return;resumedActivity=null;foreground=false;NaviUpdater.onPause(a);GuidanceSwitch.paused(a);SignalPanel.paused(a);com.kisa.naver.MergedBumpMarkers.pause(a);TransientNotice.paused(a);}
         public void onActivityCreated(Activity a,Bundle b){}
         public void onActivityStarted(Activity a){}
         public void onActivityStopped(Activity a){}

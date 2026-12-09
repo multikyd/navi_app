@@ -69,6 +69,7 @@ public final class NaverBridge {
       Log.i(TAG,"Bridge initialized: UDP 7705 discovery, TCP 7712; external JSON configuration");
     }catch(Throwable error){error(error);}
   }
+  static Object currentSession() {return session;}
   public static void onSession(Object value) {
     try {boolean changed=session!=value;if(changed){sentRoute=null;}session=value;
       CompanionMode.guidance(value);

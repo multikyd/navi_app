@@ -73,3 +73,24 @@ def bind_card(body):
     assert at!=-1
     return body[:at]+f"    invoke-static {{p1, v1}}, {preview}->bindCard(Ljava/lang/Object;Ljava/lang/Object;)V\n\n"+body[at:]
 patch("classes2.dex/com/skt/tmap/mvp/view/c0.smali","onBindViewHolder(",bind_card)
+
+# Audio buffers may arrive after the route speech script was accepted.
+def foreground_audio(body):
+    result = "    return-void" if body.splitlines()[0].endswith(")V") else "    const/4 v0, 0x0\n    return v0"
+    instructions = ("    invoke-static {}, Lcom/kisa/transport/NaviAppState;->isForeground()Z\n"
+                    "    move-result v0\n"
+                    "    if-nez v0, :kisa_audio_foreground\n" + result +
+                    "\n    :kisa_audio_foreground")
+    changed = begin(body, instructions)
+    assert instructions in changed
+    return changed
+
+audio = "classes7.dex/com/skt/tmap/route/RGAudioHelper.smali"
+for selector in (
+    "writeAudioBuffer(Landroid/content/Context;ILjava/util/ArrayList;)Z",
+    "writeAudioBuffer(Landroid/content/Context;ILjava/util/ArrayList;IIIIIIII)Z",
+    "writeAudioScript(IIIIIIZ[Ljava/lang/String;)Z",
+    "resumeAudioTrack(I)Z",
+    "playEffectSound(Landroid/content/Context;)V",
+):
+    patch(audio, selector, foreground_audio)
