@@ -3,6 +3,7 @@ import android.app.*;import android.content.*;import android.content.pm.PackageM
 /** Changes the audio/overlay owner of an existing dual trip, without recreating either route. */
 public final class GuidanceSwitch {
  static final String TMAP="com.skt.tmap.ku",NAVER="com.nhn.android.nmap",ACTION="com.kisa.navi.SWITCH_OWNER",RECOVER="com.kisa.navi.RECOVER_TMAP",PREVIEW="com.kisa.navi.PEER_PREVIEW",VERIFY="com.kisa.navi.VERIFY_TRIP";
+ static final String LEFT_SIGNAL="com.kisa.navi.LEFT_SIGNAL";
  static final Handler MAIN=new Handler(Looper.getMainLooper());static Application app;static boolean tmap;static WeakReference<Activity> screen=new WeakReference<>(null);static WeakReference<ImageButton> button=new WeakReference<>(null);static boolean pending;
  static Object backend(String method,Class<?>[] types,Object...args)throws Exception{Class<?> type=app.getClassLoader().loadClass(tmap?"com.kisa.naverroute.DualNavigation":"com.kisa.naver.CompanionMode");return type.getMethod(method,types).invoke(null,args);}
  static String token(){try{return (String)backend("switchToken",new Class<?>[]{});}catch(Exception e){return "";}}
@@ -12,6 +13,14 @@ public final class GuidanceSwitch {
  public static synchronized void init(Application application){if(app!=null||Build.VERSION.SDK_INT<34)return;app=application;tmap=TMAP.equals(app.getPackageName());
   app.registerReceiver(new BroadcastReceiver(){public void onReceive(Context c,Intent intent){String sender=getSentFromPackage(),peer=tmap?NAVER:TMAP;
    if(!peer.equals(sender)||getSentFromUid()<0||app.getPackageManager().checkSignatures(android.os.Process.myUid(),getSentFromUid())!=PackageManager.SIGNATURE_MATCH)return;
+   if(LEFT_SIGNAL.equals(intent.getAction())){
+    String trip=token(),signal=intent.getStringExtra("signal");
+    if(tmap&&!trip.isEmpty()&&trip.equals(intent.getStringExtra("trip"))&&signal!=null&&signal.length()<=512){
+     try{SignalPanel.observePeer(new org.json.JSONObject(signal),intent.getLongExtra("sent_elapsed",0));}
+     catch(org.json.JSONException invalid){android.util.Log.w("KisaNaviSwitch","Invalid peer signal",invalid);}
+    }
+    return;
+   }
    if(PREVIEW.equals(intent.getAction())){
     if(tmap)try{
      Intent preview=(Intent)backend("peerPreview",new Class<?>[]{Context.class,String.class,String.class,double.class},app,intent.getStringExtra("trip"),intent.getStringExtra("route"),intent.getDoubleExtra("seconds",0));
@@ -41,7 +50,19 @@ public final class GuidanceSwitch {
   }},switchActions(),Context.RECEIVER_EXPORTED);
   MAIN.post(TICK);
  }
- static IntentFilter switchActions(){IntentFilter filter=new IntentFilter(ACTION);filter.addAction(RECOVER);filter.addAction(PREVIEW);filter.addAction(VERIFY);return filter;}
+ static IntentFilter switchActions(){IntentFilter filter=new IntentFilter(ACTION);filter.addAction(RECOVER);filter.addAction(PREVIEW);filter.addAction(VERIFY);if(tmap)filter.addAction(LEFT_SIGNAL);return filter;}
+ public static void publishLeftSignal(org.json.JSONObject signal,org.json.JSONObject deadlines)throws org.json.JSONException{
+  if(app==null||tmap||!deadlines.has("left")||!deadlines.has("straight"))return;
+  String trip=token();
+  if(trip.isEmpty())return;
+  org.json.JSONObject data=new org.json.JSONObject()
+    .put("lat",signal.getDouble("lat")).put("lon",signal.getDouble("lon"))
+    .put("left",signal.getString("left")).put("straight",signal.getString("straight"))
+    .put("left_deadline",deadlines.getLong("left")).put("straight_deadline",deadlines.getLong("straight"));
+  Intent update=new Intent(LEFT_SIGNAL).setPackage(TMAP).putExtra("trip",trip)
+      .putExtra("signal",data.toString()).putExtra("sent_elapsed",SystemClock.elapsedRealtime());
+  app.sendBroadcast(update,null,BroadcastOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
+ }
  public static void resumed(Activity activity){if(app==null)return;screen=new WeakReference<>(activity);update();}
  public static void paused(Activity activity){if(screen.get()==activity){screen.clear();GuidancePlacement.resetTmapProgress(activity.findViewById(android.R.id.content));ImageButton b=button.get();if(b!=null)b.setVisibility(View.GONE);}}
  static int dp(Context c,int n){return (int)(n*c.getResources().getDisplayMetrics().density+.5f);}

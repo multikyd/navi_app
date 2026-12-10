@@ -252,6 +252,10 @@ public final class NaverBridge {
       out.put("distance",distance).put("lat",lat(loc)).put("lon",lon(loc));
       try{NaverSignalLayout.updateSample(((Number)call(info,"getMid")).intValue(),out,deadlines);}
       catch(Exception ignored){}
+      if(!simulation){
+        try{com.kisa.transport.GuidanceSwitch.publishLeftSignal(out,deadlines);}
+        catch(Exception bridgeError){error(bridgeError);}
+      }
     }
     return out;
   }

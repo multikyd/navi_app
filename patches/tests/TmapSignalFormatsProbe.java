@@ -47,6 +47,41 @@ public final class TmapSignalFormatsProbe {
     check(expired.isEmpty(),"stale signal displayed");
     JSONObject conflict=(JSONObject)call(panel,"detailSignal",one,new JSONObject("{\"distance\":50,\"states\":[{\"movement\":2,\"lightState\":3,\"remainTime\":9},{\"movement\":2,\"lightState\":6,\"remainTime\":7}]}"));
     check(conflict.getString("left").equals("UNAVAILABLE"),"conflicting duplicate accepted");
+    Class<?>[] observe={JSONObject.class,String.class}, peer={JSONObject.class,long.class}, at={long.class};
+    String leftRow="\u2190 \u25cf";
+    JSONObject local=new JSONObject().put("lat",37.60).put("lon",126.69).put("distance",65)
+        .put("straight","RED_LIGHT_ON").put("straight_remain_time",24);
+    call(panel,"observe",observe,new JSONObject().put("ssinf",local),"tmap");
+    long now=SystemClock.elapsedRealtime();
+    JSONObject naver=new JSONObject().put("lat",37.60).put("lon",126.69)
+        .put("straight","RED_LIGHT_ON").put("left","RED_LIGHT_ON")
+        .put("straight_deadline",now+24000).put("left_deadline",now+5000);
+    for(int elapsed=0;elapsed<=5000;elapsed+=1000){
+      long time=now+elapsed;
+      call(panel,"observe",observe,new JSONObject().put("ssinf",new JSONObject(local.toString())
+          .put("straight_remain_time",24-elapsed/1000)),"tmap");
+      call(panel,"observePeer",peer,naver,time);
+      String frame=call(panel,"renderLatest",at,time).toString();
+      check(elapsed==5000?!frame.contains(leftRow):frame.contains(leftRow+" "+(5-elapsed/1000)+"\uCD08"),
+          "peer uses the original left deadline at "+elapsed+"ms");
+      // Rebase the local receive timestamp to the synthetic clock by waiting before the next sample.
+      if(elapsed<5000)Thread.sleep(1000);
+    }
+    call(panel,"observe",observe,new JSONObject().put("ssinf",local),"tmap");
+    now=SystemClock.elapsedRealtime();
+    naver.put("straight_deadline",now+24000).put("left_deadline",now+12000);
+    call(panel,"observePeer",peer,naver,now-3000);
+    check(!call(panel,"renderLatest",at,now).toString().contains(leftRow),"stale peer displayed");
+    call(panel,"observePeer",peer,new JSONObject(naver.toString()).put("lon",126.691),now);
+    check(!call(panel,"renderLatest",at,now).toString().contains(leftRow),"nearby but different junction");
+    call(panel,"observePeer",peer,new JSONObject(naver.toString()).put("straight_deadline",now+30000),now);
+    check(!call(panel,"renderLatest",at,now).toString().contains(leftRow),"different straight phase deadline");
+    call(panel,"observePeer",peer,naver,now);
+    call(panel,"observe",observe,new JSONObject().put("ssinf",local.put("left","GREEN_LIGHT_ON")
+        .put("left_remain_time",7)),"tmap");
+    check(call(panel,"renderLatest",at,SystemClock.elapsedRealtime()).toString().contains(leftRow+" 7\uCD08"),
+        "Tmap's own left countdown should take precedence");
     System.out.println("PASS raw SDK directions, native flags, independent timers, normalized input, straight-route dual display, stale/unknown rejection; no C4 transmission");
+    System.out.println("PASS peer left countdown 5 to 1, expiry, junction/phase matching and native precedence");
   }
 }

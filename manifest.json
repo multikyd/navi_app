@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.9.2-arm64",
+  "build": "2026.12.11.1-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -10,27 +10,27 @@
       "apk": {
         "filename": "tmap-c4-arm64.apk",
         "bytes": 85954697,
-        "sha256": "3cea875d43784c4bfb4ca5c6746f448db844d3e395e3af0296aed6a85b5ae9c4"
+        "sha256": "c55ffbf816a915473068d0142aaaf0a2c7d397970cfc3455915fa912e5810e16"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74509648,
-        "sha256": "2e34c4b572bd3fe68be70c016a607c3afc22648409cd0d9a879c73d6e0c375a2",
+        "bytes": 74481744,
+        "sha256": "6e1a07a98437936b08a7d490d5b17b71327399c54a23d128db332fe9f093d318",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74509648,
-            "sha256": "2e34c4b572bd3fe68be70c016a607c3afc22648409cd0d9a879c73d6e0c375a2"
+            "bytes": 74481744,
+            "sha256": "6e1a07a98437936b08a7d490d5b17b71327399c54a23d128db332fe9f093d318"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026120902,
-      "modified_version": "2026.12.9.2",
+      "update_build": 2026121101,
+      "modified_version": "2026.12.11.1",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.5 MB\n티맵 직진·좌회전 시간 동시 표시. 두 네비 앱의 실제 음성 재생 단계에서 백그라운드 안내 차단."
+      "release_notes": "이번 다운로드 용량 74.5 MB\n같은 경로를 안내할 때 티맵에 빠진 좌회전 남은 시간을 네이버지도의 동일 교차로 신호에서 보완합니다."
     },
     {
       "id": "naver-map",
@@ -38,33 +38,33 @@
       "package": "package: name='com.nhn.android.nmap' versionCode='61301001' versionName='6.13.1.2' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
-        "bytes": 206335929,
-        "sha256": "f8c45ec777958ef0e87be1a3b1ccc1b2c8a81e7521db04b25d4695f72e21f6b5"
+        "bytes": 206331833,
+        "sha256": "7831e37bec7d9a59fedd190e9da0eb3db32e64e344a666a027b81d05f26ee093"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 135425528,
-        "sha256": "0f1d398f3f7726d867b7442b099140dc8d9275534f7bae5e03fc20c512a01228",
+        "bytes": 135227533,
+        "sha256": "01e46829a00d96b159eb5c9bfe3b2e106ee01ff85d04040236bcce616ab9dd91",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "d3cf0ded7dc946358b6591bac27bd9d7118b5b05248ff2f33baf80829e3a09d0"
+            "sha256": "e454d1b1163ab5e181023526dc01268e466fd4364cf70674fac2a06387c6e13c"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 51539448,
-            "sha256": "877649db03827cace84f06ed5af8a34112d3bbe41bab7f8cd451912fdc8940ff"
+            "bytes": 51341453,
+            "sha256": "b6ae644ddab01f07069cc2b8854f163428d6142e6b35ec1e5d507b5dea8a1d6c"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026120902,
-      "modified_version": "2026.12.9.2",
+      "update_build": 2026121101,
+      "modified_version": "2026.12.11.1",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 135.4 MB\n티맵 직진·좌회전 시간 동시 표시. 두 네비 앱의 실제 음성 재생 단계에서 백그라운드 안내 차단."
+      "release_notes": "이번 다운로드 용량 135.2 MB\n같은 경로를 안내할 때 티맵에 빠진 좌회전 남은 시간을 네이버지도의 동일 교차로 신호에서 보완합니다."
     }
   ],
   "auto_download_wifi": false
