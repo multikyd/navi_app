@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build": "2026.12.11.1-arm64",
+  "build": "2026.12.11.2-arm64",
   "architecture": "arm64-v8a",
   "apps": [
     {
@@ -9,28 +9,28 @@
       "package": "package: name='com.skt.tmap.ku' versionCode='4105' versionName='11.9.1.4179' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'",
       "apk": {
         "filename": "tmap-c4-arm64.apk",
-        "bytes": 85954697,
-        "sha256": "c55ffbf816a915473068d0142aaaf0a2c7d397970cfc3455915fa912e5810e16"
+        "bytes": 85692553,
+        "sha256": "0c62ca690864fe37ad68dfd23ff3c592215688d510ecdb5fe7be0bfb2f30ec75"
       },
       "archive": {
         "format": "zip",
         "filename": "tmap-c4-arm64.zip",
-        "bytes": 74481744,
-        "sha256": "6e1a07a98437936b08a7d490d5b17b71327399c54a23d128db332fe9f093d318",
+        "bytes": 74222712,
+        "sha256": "bea97a682bf2c2cc17459b937050c0b2f732e78304456075721759c0951fc0ec",
         "parts": [
           {
             "path": "packages/tmap-c4-arm64.zip",
-            "bytes": 74481744,
-            "sha256": "6e1a07a98437936b08a7d490d5b17b71327399c54a23d128db332fe9f093d318"
+            "bytes": 74222712,
+            "sha256": "bea97a682bf2c2cc17459b937050c0b2f732e78304456075721759c0951fc0ec"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "67d3793fa16791e95f3a308219d083899575fc0d537d586b707c5de9fe6593f1",
-      "update_build": 2026121101,
-      "modified_version": "2026.12.11.1",
+      "update_build": 2026121102,
+      "modified_version": "2026.12.11.2",
       "package_name": "com.skt.tmap.ku",
-      "release_notes": "이번 다운로드 용량 74.5 MB\n같은 경로를 안내할 때 티맵에 빠진 좌회전 남은 시간을 네이버지도의 동일 교차로 신호에서 보완합니다."
+      "release_notes": "이번 다운로드 용량 74.2 MB\n티맵이 자체 수신한 방향별 신호로 직진과 좌회전의 남은 시간을 각각 표시합니다."
     },
     {
       "id": "naver-map",
@@ -39,32 +39,32 @@
       "apk": {
         "filename": "naver-map-c4-arm64.apk",
         "bytes": 206331833,
-        "sha256": "7831e37bec7d9a59fedd190e9da0eb3db32e64e344a666a027b81d05f26ee093"
+        "sha256": "3b51e9aff5c1dd78e062f9aca61d167a2d6f50778bd9d56280186b0cdcf1e098"
       },
       "archive": {
         "format": "zip",
         "filename": "naver-map-c4-arm64.zip",
-        "bytes": 135227533,
-        "sha256": "01e46829a00d96b159eb5c9bfe3b2e106ee01ff85d04040236bcce616ab9dd91",
+        "bytes": 135226677,
+        "sha256": "dec6d664e07a64adc8fea805a69837da50185b702c55788419b4e3dccfd76003",
         "parts": [
           {
             "path": "packages/naver-map-c4-arm64.zip.part001",
             "bytes": 83886080,
-            "sha256": "e454d1b1163ab5e181023526dc01268e466fd4364cf70674fac2a06387c6e13c"
+            "sha256": "d29ddd168a34d2473d5556d3b74e197dba60e897b7714601f63bf43f18be9064"
           },
           {
             "path": "packages/naver-map-c4-arm64.zip.part002",
-            "bytes": 51341453,
-            "sha256": "b6ae644ddab01f07069cc2b8854f163428d6142e6b35ec1e5d507b5dea8a1d6c"
+            "bytes": 51340597,
+            "sha256": "15f0a9f31bdb61d5eb09c9f3263d5cb7a644f3dd47ebcfc3df8a3cdfdee304a1"
           }
         ]
       },
       "certificate_sha256": "0d774b5cb060ac8a7ccb64a6191803336204c3c986e353f7f941c49fa5282d3b",
       "source_apk_sha256": "2fd9622ddb5304405ba41fccdcad5b5e06f8c41ec5dfaf2eeaa2bd8afbdaec23",
-      "update_build": 2026121101,
-      "modified_version": "2026.12.11.1",
+      "update_build": 2026121102,
+      "modified_version": "2026.12.11.2",
       "package_name": "com.nhn.android.nmap",
-      "release_notes": "이번 다운로드 용량 135.2 MB\n같은 경로를 안내할 때 티맵에 빠진 좌회전 남은 시간을 네이버지도의 동일 교차로 신호에서 보완합니다."
+      "release_notes": "이번 다운로드 용량 135.2 MB\n티맵에 좌회전 신호를 전달하는 기능을 제거했습니다."
     }
   ],
   "auto_download_wifi": false

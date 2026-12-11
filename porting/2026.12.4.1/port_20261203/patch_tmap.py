@@ -132,6 +132,9 @@ def signal(body):
       f"invoke-static/range {{p1 .. p1}}, {NAVI}LiveSignalHeartbeat;->onSignal({NAVI}data/TrafficSignalStateInfo;)V",
       f"invoke-static/range {{p1 .. p1}}, {UTIL}->postOpaKrSSinf({NAVI}data/TrafficSignalStateInfo;)V"))
 patch("com/skt/tmap/trafficlight/b",f"onSignalInfoChanged({NAVI}data/TrafficSignalStateInfo;)V",signal)
+patch("com/skt/tmap/trafficlight/b",f"c({NAVI}data/TrafficSignalStateInfo;Ljava/lang/String;)V",
+    lambda body:start(body,calls(
+        "invoke-static/range {p0 .. p0}, Lcom/kisa/transport/SignalPanel;->observeNative(Ljava/lang/Object;)V")))
 
 for dst, body in changes.items():
     dst.parent.mkdir(parents=True,exist_ok=True)

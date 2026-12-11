@@ -3,7 +3,7 @@ import android.app.*;import android.os.*;import android.graphics.Color;import an
 /** Per-movement times. Never predicts a subsequent phase or copies another movement's timer. */
 public final class SignalPanel {
  static final Handler MAIN=new Handler(Looper.getMainLooper());static volatile Sample detailed,basic;static volatile BumpSample bump;static boolean refreshPending;static WeakReference<Activity> activity=new WeakReference<>(null);static WeakReference<TextView> view=new WeakReference<>(null);static boolean started;
- static volatile Sample peerLeft;
+ private static volatile Sample nativeDetail;
  static final class Sample {
   final JSONObject data;
   final long received;
@@ -100,36 +100,31 @@ public final class SignalPanel {
    }
   }catch(JSONException ignored){}
  }
- static void observePeer(JSONObject data,long sentAt){
-  peerLeft=new Sample(data,sentAt);
-  refresh();
- }
- private static void fillPeerLeft(JSONObject merged,JSONObject detail,long now)throws JSONException{
-  Sample peer=peerLeft;
-  if(peer==null||peer.received>now||now-peer.received>2500
-      ||detail.optInt("left_remain_time")>0||merged.optInt("left_remain_time")>0)return;
-  JSONObject other=peer.data;
-  String left=other.optString("left"),localLeft=merged.optString("left");
-  if(signalColor(left)==0||(signalColor(localLeft)!=0&&!left.equals(localLeft)))return;
-  String straight=merged.optString("straight");
-  int straightSeconds=merged.optInt("straight_remain_time");
-  long straightDeadline=other.optLong("straight_deadline"),leftDeadline=other.optLong("left_deadline");
-  if(straightSeconds<=0||!straight.equals(other.optString("straight"))||straightDeadline<=now
-      ||Math.abs(now+straightSeconds*1000L-straightDeadline)>2500
-      ||leftDeadline<=now||leftDeadline>peer.received+300000)return;
-  double lat=detail.optDouble("lat"),lon=detail.optDouble("lon");
-  double otherLat=other.optDouble("lat"),otherLon=other.optDouble("lon");
-  if(!validCoordinates(lat,lon)||!validCoordinates(otherLat,otherLon))return;
-  float[] distance=new float[1];
-  android.location.Location.distanceBetween(lat,lon,otherLat,otherLon,distance);
-  if(distance[0]<=20){
-   merged.put("left",left).put("left_remain_time",(leftDeadline-now+999)/1000);
+ /** Receives the directions selected by Tmap before the stock lamp summary drops their red timers. */
+ public static void observeNative(Object signal){
+  long now=SystemClock.elapsedRealtime();
+  try{
+   Class<?> type=signal.getClass();
+   JSONObject data=new JSONObject().put("distance",type.getMethod("getDistance").invoke(signal));
+   Object point=type.getMethod("getLocation").invoke(signal);
+   if(point!=null){
+    Class<?> pointType=point.getClass();
+    data.put("lat",pointType.getMethod("getLatitude").invoke(point));
+    data.put("lon",pointType.getMethod("getLongitude").invoke(point));
+   }
+   data.put("states",SignalDiagnostics.directions(signal,"getLightState"));
+   nativeDetail=new Sample(detailSignal(data),now);
+   SignalDiagnostics.observeNative(data);
+   MAIN.post(SignalPanel::refresh);
+  }catch(Exception error){
+   android.util.Log.w("KisaSignalPanel","Tmap direction snapshot failed",error);
   }
  }
- private static boolean validCoordinates(double lat,double lon){
-  return Math.abs(lat)<=90&&Math.abs(lon)<=180&&(lat!=0||lon!=0);
- }
  static CharSequence renderLatest(long now){
+  Sample nativeSample=nativeDetail;
+  if(nativeSample!=null&&now-nativeSample.received<=4000){
+   return render(nativeSample.data,now-nativeSample.received);
+  }
   Sample detail=detailed,legacy=basic;
   boolean freshDetail=detail!=null&&now-detail.received<=4000&&detail.data.optInt("distance",-1)>=0;
   if(!freshDetail)return legacy==null?"":render(legacy.data,now-legacy.received);
@@ -149,7 +144,6 @@ public final class SignalPanel {
     if(seconds>0&&remaining<=0){merged.remove(direction);merged.remove(key);continue;}
     merged.put(direction,source.data.optString(direction)).put(key,Math.max(0,remaining));
    }
-   fillPeerLeft(merged,detail.data,now);
    return render(merged,0);
   }catch(JSONException ignored){return render(detail.data,now-detail.received);}
  }
@@ -163,21 +157,13 @@ public final class SignalPanel {
  public static CharSequence render(JSONObject data,long age){
   return renderDirections(data,age,true);
  }
- private static int signalColor(String state){
-  switch(state){
-   case "RED_LIGHT_ON":return 0xffff6961;
-   case "GREEN_LIGHT_ON":return 0xff42df85;
-   case "YELLOW_LIGHT_ON":return 0xffffcb45;
-   default:return 0;
-  }
- }
  public static CharSequence renderDirections(JSONObject data,long age,boolean includeDistance){
   SpannableStringBuilder text=new SpannableStringBuilder();
   if(data==null||age>4000||includeDistance&&data.optInt("distance",-1)<0)return text;
   String[] keys={"straight","left","right","uturn"},arrows={"↑","←","→","↶"};
   for(int i=0;i<keys.length;i++){
    String state=data.optString(keys[i]);
-   int color=signalColor(state);
+   int color=state.equals("RED_LIGHT_ON")?0xffff6961:state.equals("GREEN_LIGHT_ON")?0xff42df85:state.equals("YELLOW_LIGHT_ON")?0xffffcb45:0;
    if(color==0)continue;
    int provided=data.optInt(keys[i]+"_remain_time",0);
    int remain=provided-(int)(Math.max(0,age)/1000);

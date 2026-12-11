@@ -29,6 +29,17 @@ for before, after in (
     assert text.count(before)==1, before
     text=text.replace(before,after)
 
+validation = (
+    ".method public static m(Lcom/tmapmobility/tmap/sdk/cits/m;"
+    "Lcom/tmapmobility/tmap/sdk/cits/CITSTrafficSignalResponse;)Z\n    .locals 11\n"
+)
+assert text.count(validation) == 1
+text = text.replace(validation, validation + """
+    iget-object v0, p0, Lcom/tmapmobility/tmap/sdk/cits/m;->e:Ljava/lang/Double;
+    iget-object v1, p0, Lcom/tmapmobility/tmap/sdk/cits/m;->f:Ljava/lang/Double;
+    invoke-static {p1, v0, v1}, Lcom/kisa/transport/SignalDiagnostics;->observeServer(Ljava/lang/Object;Ljava/lang/Double;Ljava/lang/Double;)V
+""", 1)
+
 target = root/"preview-native"/relative
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(text, encoding="utf8")
